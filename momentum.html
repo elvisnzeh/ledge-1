@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MomentumOS</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://unpkg.com/recharts@2.12.7/umd/Recharts.js"></script>
+<script src="https://unpkg.com/lucide-react@0.383.0/dist/umd/lucide-react.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body, #root { height: 100%; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect } = React;
+const {
+  AreaChart, Area, BarChart, Bar,
+  XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid
+} = Recharts;
+const {
+  TrendingUp, Share2, Download, ArrowLeft,
+  ChevronRight, Zap, AlertTriangle, Eye, Activity,
+  LayoutDashboard, FileBarChart2, GitBranch, Clock
+} = lucideReact;
+
+import {
+  AreaChart, Area, BarChart, Bar,
+  XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid
+} from "recharts";
+import {
+  TrendingUp, Share2, Download, ArrowLeft,
+  ChevronRight, Zap, AlertTriangle, Eye, Activity,
+  LayoutDashboard, FileBarChart2, GitBranch, Clock
+} from "lucide-react";
+
+// ─── useIsMobile ──────────────────────────────────────────────────────────────
+function useIsMobile() {
+  const [mobile, setMobile] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth < 640 : false
+  );
+  useEffect(() => {
+    const fn = () => setMobile(window.innerWidth < 640);
+    window.addEventListener("resize", fn);
+    return () => window.removeEventListener("resize", fn);
+  }, []);
+  return mobile;
+}
+
+// ─── CSS ──────────────────────────────────────────────────────────────────────
+const GLOBAL_CSS = `
+  @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@300;400;500;600&family=Figtree:wght@300;400;500;600&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { background: #070b12; font-family: 'Figtree', sans-serif; -webkit-font-smoothing: antialiased; }
+  input, button, textarea { font-family: inherit; }
+  :root {
+    --bg:          #070b12;
+    --surface:     #0c1018;
+    --surface2:    #111720;
+    --surface3:    #161e2c;
+    --surface4:    #1c2538;
+    --border:      rgba(255,255,255,0.055);
+    --border2:     rgba(255,255,255,0.10);
+    --border3:     rgba(255,255,255,0.16);
+    --green:       #10d48e;
+    --green-dim:   rgba(16,212,142,0.10);
+    --green-glow:  rgba(16,212,142,0.18);
+    --green-border:rgba(16,212,142,0.28);
+    --amber:       #f5a623;
+    --amber-dim:   rgba(245,166,35,0.10);
+    --amber-border:rgba(245,166,35,0.28);
+    --red:         #f04f4f;
+    --red-dim:     rgba(240,79,79,0.10);
+    --red-border:  rgba(240,79,79,0.28);
+    --blue:        #5b8ef5;
+    --blue-dim:    rgba(91,142,245,0.10);
+    --blue-border: rgba(91,142,245,0.28);
+    --violet:      #9f7aea;
+    --violet-dim:  rgba(159,122,234,0.10);
+    --violet-border:rgba(159,122,234,0.28);
+    --text:        #eef2f8;
+    --text2:       #8494a8;
+    --text3:       #4a5568;
+    --display:     'Bricolage Grotesque', sans-serif;
+    --mono:        'JetBrains Mono', monospace;
+    --body:        'Figtree', sans-serif;
+  }
+
+  @keyframes fadeUp  { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeIn  { from { opacity:0; } to { opacity:1; } }
+  @keyframes pulse   { 0%,100% { opacity:1; } 50% { opacity:0.35; } }
+  @keyframes scaleIn { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+
+  .view-enter { animation: fadeUp 0.28s cubic-bezier(0.22,1,0.36,1) both; }
+  .bar-fill   { transform-origin:left; animation: scaleIn 0.7s cubic-bezier(0.22,1,0.36,1) both; }
+
+  .card      { transition: border-color 0.2s, background 0.2s; }
+  .card:hover { border-color: var(--border2) !important; background: #0e151f !important; }
+
+  .nav-tab            { transition: color 0.15s, background 0.15s; cursor:pointer; }
+  .nav-tab:hover      { color:var(--text)!important; background:rgba(255,255,255,0.04)!important; }
+  .nav-tab.is-active  { color:var(--text)!important; background:var(--surface3)!important; border-color:var(--border2)!important; }
+
+  /* bottom tab bar (mobile) */
+  .bot-tab            { transition: color 0.15s, background 0.15s; cursor:pointer; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:6px 0 8px; background:none; border:none; }
+  .bot-tab:hover      { background:rgba(255,255,255,0.03)!important; }
+  .bot-tab.is-active  { color:var(--green)!important; }
+
+  .btn-ghost  { transition: background 0.15s, border-color 0.15s, color 0.15s; cursor:pointer; }
+  .btn-ghost:hover { background:rgba(255,255,255,0.06)!important; border-color:var(--border2)!important; color:var(--text)!important; }
+
+  .btn-primary { transition: opacity 0.15s, transform 0.15s; cursor:pointer; }
+  .btn-primary:hover  { opacity:0.88; transform:translateY(-1px); }
+  .btn-primary:active { transform:translateY(0); }
+
+  .drill-row  { transition: background 0.15s, border-color 0.15s; cursor:pointer; }
+  .drill-row:hover { background:var(--surface3)!important; border-color:var(--border2)!important; }
+
+  .styled-input        { transition: border-color 0.15s, box-shadow 0.15s; outline:none; }
+  .styled-input:focus  { border-color:var(--green-border)!important; box-shadow:0 0 0 3px var(--green-dim); }
+
+  .week-btn          { transition:all 0.15s; cursor:pointer; }
+  .week-btn:hover    { border-color:var(--green-border)!important; color:var(--text)!important; }
+  .week-btn.selected { background:var(--green)!important; border-color:transparent!important; color:#030a07!important; font-weight:600; }
+
+  .export-row       { transition: background 0.15s; }
+  .export-row:hover { background:rgba(255,255,255,0.025)!important; }
+
+  .insight-card       { transition: border-color 0.2s, transform 0.2s; }
+  .insight-card:hover { transform:translateX(2px); }
+
+  .revoke-btn       { transition: background 0.15s, color 0.15s; cursor:pointer; }
+  .revoke-btn:hover { background:var(--red-dim)!important; color:var(--red)!important; }
+
+  ::-webkit-scrollbar       { width:4px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:var(--surface4); border-radius:2px; }
+
+  /* touch targets */
+  @media (max-width:639px) {
+    button { min-height: 40px; }
+    .bot-tab { min-height: 52px; }
+  }
+`;
+
+// ─── Data ─────────────────────────────────────────────────────────────────────
+const weeklyRevenue = [
+  {week:"W1",rev:18200},{week:"W2",rev:19650},{week:"W3",rev:21200},
+  {week:"W4",rev:22900},{week:"W5",rev:24700},{week:"W6",rev:26700},
+  {week:"W7",rev:28800},{week:"W8",rev:31100},{week:"W9",rev:33600},
+  {week:"W10",rev:36300},{week:"W11",rev:39200},{week:"W12",rev:42300},
+];
+const cohortNRR = [
+  {month:"Jan",nrr:112},{month:"Feb",nrr:108},{month:"Mar",nrr:114},
+  {month:"Apr",nrr:107},{month:"May",nrr:111},{month:"Jun",nrr:116},
+];
+const pipelineSource = [
+  {name:"Inbound",value:68,color:"#10d48e"},
+  {name:"Outbound",value:32,color:"#5b8ef5"},
+];
+const dailyActivation = [
+  {day:"Sep 5",users:22},{day:"Sep 10",users:26},{day:"Sep 15",users:24},
+  {day:"Sep 20",users:31},{day:"Sep 25",users:28},{day:"Oct 1",users:35},
+  {day:"Oct 3",users:58,event:"Slack launch"},{day:"Oct 5",users:52},
+  {day:"Oct 8",users:47},{day:"Oct 12",users:51},
+  {day:"Oct 17",users:61,event:"Press feature"},
+  {day:"Oct 20",users:55},{day:"Oct 24",users:63},{day:"Oct 28",users:68},
+];
+const activatedUsers = [
+  {week:"W1",users:42},{week:"W2",users:48},{week:"W3",users:51},
+  {week:"W4",users:47},{week:"W5",users:55},{week:"W6",users:63},
+  {week:"W7",users:74},{week:"W8",users:71},{week:"W9",users:82},
+  {week:"W10",users:88},{week:"W11",users:91},{week:"W12",users:101},
+];
+
+// ─── PG tiers & scoring ───────────────────────────────────────────────────────
+const PG_TIERS = [
+  {min:10,label:"Exceptional", sub:"PG ceiling · top decile",    color:"#10d48e",bg:"rgba(16,212,142,0.10)", border:"rgba(16,212,142,0.28)"},
+  {min:7, label:"Great",       sub:"Ahead of YC average",         color:"#5b8ef5",bg:"rgba(91,142,245,0.10)",border:"rgba(91,142,245,0.28)"},
+  {min:5, label:"Good",        sub:"YC target range · 5–7%",      color:"#9f7aea",bg:"rgba(159,122,234,0.10)",border:"rgba(159,122,234,0.28)"},
+  {min:1, label:"Finding PMF", sub:"PMF signal weak · 1–5%",      color:"#f5a623",bg:"rgba(245,166,35,0.10)", border:"rgba(245,166,35,0.28)"},
+  {min:0, label:"Pre-PMF",     sub:"<1% · hasn't figured it out", color:"#f04f4f",bg:"rgba(240,79,79,0.10)",  border:"rgba(240,79,79,0.28)"},
+];
+const getPGTier = (v) => PG_TIERS.find(t => v >= t.min) || PG_TIERS[4];
+
+function calcMomentumScore({revenueWoW,nrr,inboundRate,activationWoW}) {
+  const rev  = Math.min(50,(revenueWoW/10)*50);
+  const nrrS = Math.min(20,Math.max(0,((nrr-80)/40)*20));
+  const inb  = Math.min(15,(inboundRate/100)*15);
+  const act  = Math.min(15,(activationWoW/10)*15);
+  return {
+    total: Math.round(rev+nrrS+inb+act),
+    breakdown:[
+      {label:"Revenue WoW",   score:Math.round(rev), max:50,val:revenueWoW,  unit:"%",isNS:true},
+      {label:"NRR",           score:Math.round(nrrS),max:20,val:nrr,          unit:"%",isNS:false},
+      {label:"Inbound Rate",  score:Math.round(inb), max:15,val:inboundRate,  unit:"%",isNS:false},
+      {label:"Activation WoW",score:Math.round(act), max:15,val:activationWoW,unit:"%",isNS:false},
+    ],
+  };
+}
+const CURRENT = {revenueWoW:7.9,nrr:112,inboundRate:68,activationWoW:9.2};
+const PREV    = {revenueWoW:6.1,nrr:108,inboundRate:61,activationWoW:7.4};
+const {total:SCORE_NOW,breakdown:BREAKDOWN} = calcMomentumScore(CURRENT);
+const {total:SCORE_PREV} = calcMomentumScore(PREV);
+const DELTA = SCORE_NOW - SCORE_PREV;
+
+const weeklyScore = weeklyRevenue.map((d,i) => {
+  if(i===0) return {week:d.week,score:52};
+  const wow = ((d.rev-weeklyRevenue[i-1].rev)/weeklyRevenue[i-1].rev)*100;
+  const {total} = calcMomentumScore({revenueWoW:wow,nrr:105+i*0.6,inboundRate:58+i*0.9,activationWoW:5+i*0.4});
+  return {week:d.week,score:total};
+});
+
+// ─── Utils ────────────────────────────────────────────────────────────────────
+const WEEK_OPTIONS = [1,2,4,6,8,12];
+const addWeeks = (d,w) => { const r=new Date(d); r.setDate(r.getDate()+w*7); return r; };
+const fmtDate  = d => d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+const daysLeft = d => Math.ceil((d-new Date())/86400000);
+function linkStatus(d){
+  const days=daysLeft(d);
+  if(days<=0) return {label:"Expired",   color:"var(--red)",   bg:"var(--red-dim)",   border:"var(--red-border)"};
+  if(days<=7) return {label:`${days}d`,  color:"var(--amber)", bg:"var(--amber-dim)", border:"var(--amber-border)"};
+  return            {label:"Active",    color:"var(--green)", bg:"var(--green-dim)", border:"var(--green-border)"};
+}
+
+// ─── Hooks & primitives ───────────────────────────────────────────────────────
+function useCountUp(target,duration=900,decimals=0){
+  const [val,setVal]=useState(0);
+  useEffect(()=>{
+    let frame,start,prev=0;
+    const step=(ts)=>{
+      if(!start) start=ts;
+      const p=Math.min((ts-start)/duration,1);
+      const ease=1-Math.pow(1-p,3);
+      const cur=parseFloat((ease*target).toFixed(decimals));
+      if(cur!==prev){setVal(cur);prev=cur;}
+      if(p<1) frame=requestAnimationFrame(step);
+    };
+    frame=requestAnimationFrame(step);
+    return ()=>cancelAnimationFrame(frame);
+  },[target]);
+  return val;
+}
+
+const LiveDot = ({color="#10d48e"}) => (
+  <span style={{display:"inline-flex",alignItems:"center",gap:5}}>
+    <span style={{width:6,height:6,borderRadius:"50%",background:color,animation:"pulse 2s ease infinite",display:"inline-block"}}/>
+    <span style={{fontSize:10,color,fontFamily:"var(--mono)",letterSpacing:"0.04em"}}>LIVE</span>
+  </span>
+);
+
+const ScoreRing = ({score,color,size=100}) => {
+  const r=42,cx=52,cy=52;
+  const circ=2*Math.PI*r;
+  const offset=circ-(score/100)*circ;
+  return (
+    <svg width={size} height={size} viewBox="0 0 104 104" style={{display:"block"}}>
+      <circle cx={cx} cy={cy} r={r} fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth={7}/>
+      <circle cx={cx} cy={cy} r={r} fill="none" stroke={color} strokeWidth={7}
+        strokeDasharray={circ} strokeDashoffset={offset} strokeLinecap="round"
+        style={{transformOrigin:"52px 52px",transform:"rotate(-90deg)",transition:"stroke-dashoffset 1.1s cubic-bezier(0.22,1,0.36,1)",filter:`drop-shadow(0 0 6px ${color}66)`}}
+      />
+      <text x={cx} y={cy-3} textAnchor="middle" fill={color} fontSize={24} fontWeight={800} fontFamily="Bricolage Grotesque,sans-serif">{score}</text>
+      <text x={cx} y={cy+13} textAnchor="middle" fill="#4a5568" fontSize={10} fontFamily="JetBrains Mono,monospace">/100</text>
+    </svg>
+  );
+};
+
+const PGScale = ({value, compact=false}) => {
+  const pins=[{v:1,label:"1%"},{v:5,label:"5%"},{v:7,label:"7%"},{v:10,label:"10%"}];
+  const scale=(v)=>Math.min(100,(v/12)*100);
+  const tier=getPGTier(value);
+  return (
+    <div>
+      {!compact && (
+        <div style={{display:"flex",justifyContent:"space-between",marginBottom:5}}>
+          {["Pre-PMF","Good","Great","Exceptional"].map((l,i)=>(
+            <span key={i} style={{fontSize:9,color:"var(--text3)",fontFamily:"var(--mono)"}}>{l}</span>
+          ))}
+        </div>
+      )}
+      <div style={{position:"relative",height:8,background:"linear-gradient(to right,#f04f4f22,#f5a62322 25%,#9f7aea22 50%,#5b8ef522 75%,#10d48e22)",borderRadius:4,border:"1px solid var(--border2)"}}>
+        <div style={{position:"absolute",left:0,top:0,height:"100%",width:`${scale(value)}%`,background:`linear-gradient(to right,${tier.color}66,${tier.color})`,borderRadius:4,transition:"width 1s cubic-bezier(0.22,1,0.36,1)",boxShadow:`0 0 8px ${tier.color}55`}}/>
+        {pins.map(p=>(
+          <div key={p.v} style={{position:"absolute",left:`${scale(p.v)}%`,top:-2,height:12,width:1.5,background:"rgba(255,255,255,0.15)",borderRadius:1}}/>
+        ))}
+        <div style={{position:"absolute",left:`${scale(value)}%`,top:-4,transform:"translateX(-50%)",width:16,height:16,borderRadius:"50%",background:tier.color,border:"2.5px solid var(--bg)",boxShadow:`0 0 8px ${tier.color}88`,transition:"left 1s cubic-bezier(0.22,1,0.36,1)"}}/>
+      </div>
+      {!compact && (
+        <div style={{display:"flex",justifyContent:"space-between",marginTop:5}}>
+          {pins.map(p=><span key={p.v} style={{fontSize:9,color:"var(--text3)",fontFamily:"var(--mono)"}}>{p.label}</span>)}
+          <span style={{fontSize:9,color:"var(--text3)",fontFamily:"var(--mono)"}}>12%</span>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const RevTip = ({active,payload,label})=>{
+  if(!active||!payload?.length) return null;
+  return(
+    <div style={{background:"var(--surface3)",border:"1px solid var(--border2)",borderRadius:8,padding:"10px 14px",boxShadow:"0 8px 24px rgba(0,0,0,0.4)"}}>
+      <div style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)",marginBottom:4}}>{label}</div>
+      <div style={{fontSize:16,fontWeight:700,color:"var(--text)",fontFamily:"var(--display)"}}>${(payload[0].value/1000).toFixed(1)}k</div>
+    </div>
+  );
+};
+const ActTip = ({active,payload,label})=>{
+  if(!active||!payload?.length) return null;
+  const d=payload[0]?.payload;
+  return(
+    <div style={{background:"var(--surface3)",border:"1px solid var(--border2)",borderRadius:8,padding:"10px 14px",boxShadow:"0 8px 24px rgba(0,0,0,0.4)"}}>
+      <div style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)",marginBottom:4}}>{label}</div>
+      <div style={{fontSize:15,fontWeight:700,color:"var(--text)",fontFamily:"var(--display)"}}>{payload[0].value} users</div>
+      {d?.event&&<div style={{fontSize:10,color:"var(--green)",marginTop:4}}>⚡ {d.event}</div>}
+    </div>
+  );
+};
+
+// ─── Dashboard ────────────────────────────────────────────────────────────────
+const Dashboard = ({onNavigate,isMobile}) => {
+  const tier=getPGTier(CURRENT.revenueWoW);
+  const scoreColor=SCORE_NOW>=70?"var(--green)":SCORE_NOW>=50?"var(--amber)":"var(--red)";
+  const animScore=useCountUp(SCORE_NOW,1000);
+  const animRev  =useCountUp(CURRENT.revenueWoW,900,1);
+  const prevRev=weeklyRevenue[weeklyRevenue.length-2].rev;
+  const currRev=weeklyRevenue[weeklyRevenue.length-1].rev;
+
+  return (
+    <div className="view-enter" style={{display:"flex",flexDirection:"column",gap:isMobile?12:14}}>
+
+      {/* North Star Hero */}
+      <div className="card card-active" style={{background:"var(--surface)",border:`1px solid ${tier.border}`,borderRadius:14,padding:isMobile?"18px 16px":"24px 28px",position:"relative",overflow:"hidden"}}>
+        <div style={{position:"absolute",top:0,left:0,right:0,bottom:0,background:`radial-gradient(ellipse at 80% 0%,${tier.bg} 0%,transparent 60%)`,pointerEvents:"none"}}/>
+
+        <div style={{display:"flex",gap:20,flexDirection:isMobile?"column":"row",alignItems:"flex-start"}}>
+          {/* Metric */}
+          <div style={{flex:1,minWidth:0}}>
+            <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:12}}>
+              <span style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)",textTransform:"uppercase",letterSpacing:"0.1em"}}>Revenue WoW · North Star</span>
+              <LiveDot color={tier.color}/>
+            </div>
+            <div style={{display:"flex",alignItems:"baseline",gap:10,marginBottom:10}}>
+              <span style={{fontSize:isMobile?52:68,fontWeight:800,fontFamily:"var(--display)",color:tier.color,lineHeight:1,letterSpacing:"-2px"}}>{animRev}%</span>
+              <div>
+                <div style={{fontSize:12,color:"var(--text3)",fontFamily:"var(--mono)"}}>week-over-week</div>
+                <div style={{fontSize:11,color:"var(--text3)",fontFamily:"var(--mono)",marginTop:2}}>${(prevRev/1000).toFixed(1)}k → ${(currRev/1000).toFixed(1)}k</div>
+              </div>
+            </div>
+            <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:16,flexWrap:"wrap"}}>
+              <span style={{background:tier.bg,color:tier.color,border:`1px solid ${tier.border}`,borderRadius:20,padding:"4px 14px",fontSize:12,fontWeight:600,fontFamily:"var(--display)"}}>{tier.label}</span>
+              <span style={{fontSize:11,color:"var(--text3)",fontFamily:"var(--mono)"}}>{tier.sub}</span>
+            </div>
+            <PGScale value={CURRENT.revenueWoW} compact={isMobile}/>
+          </div>
+
+          {/* Sparkline — full-width below on mobile, right column on desktop */}
+          <div style={{width:isMobile?"100%":240,flexShrink:0}}>
+            {!isMobile && <div style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)",textTransform:"uppercase",letterSpacing:"0.1em",marginBottom:10}}>12-week revenue</div>}
+            <div style={{height:isMobile?70:100}}>
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={weeklyRevenue} margin={{top:4,right:4,bottom:0,left:0}}>
+                  <defs>
+                    <linearGradient id="rg" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%"   stopColor={tier.color} stopOpacity={0.25}/>
+                      <stop offset="100%" stopColor={tier.color} stopOpacity={0}/>
+                    </linearGradient>
+                  </defs>
+                  <XAxis dataKey="week" tick={{fill:"#2d3748",fontSize:8,fontFamily:"JetBrains Mono"}} axisLine={false} tickLine={false} interval={isMobile?3:1}/>
+                  <Tooltip content={<RevTip/>}/>
+                  <Area type="monotone" dataKey="rev" stroke={tier.color} strokeWidth={2} fill="url(#rg)" dot={false}/>
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+            <div style={{display:"flex",justifyContent:"space-between",marginTop:8,paddingTop:8,borderTop:"1px solid var(--border)"}}>
+              <div>
+                <div style={{fontSize:9,color:"var(--text3)",fontFamily:"var(--mono)"}}>W1</div>
+                <div style={{fontSize:12,fontWeight:600,fontFamily:"var(--display)",color:"var(--text2)"}}>$18.2k</div>
+              </div>
+              <div style={{textAlign:"right"}}>
+                <div style={{fontSize:9,color:"var(--text3)",fontFamily:"var(--mono)"}}>W12</div>
+                <div style={{fontSize:12,fontWeight:600,fontFamily:"var(--display)",color:tier.color}}>$42.3k</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Score ring + stat cards */}
+      {isMobile ? (
+        /* Mobile: score ring on top spanning full width, 2x2 stats below */
+        <>
+          <div className="card" style={{background:"var(--surface)",border:"1px solid var(--border)",borderRadius:12,padding:"18px 20px",display:"flex",alignItems:"center",gap:20,animation:"fadeUp 0.35s cubic-bezier(0.22,1,0.36,1) 60ms both"}}>
+            <ScoreRing score={animScore} color={scoreColor} size={90}/>
+            <div>
+              <div style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)",textTransform:"uppercase",letterSpacing:"0.1em",marginBottom:6}}>Momentum Score</div>
+              <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:8}}>
+                <span style={{background:DELTA>0?"var(--green-dim)":"var(--red-dim)",color:DELTA>0?"var(--green)":"var(--red)",borderRadius:20,padding:"3px 10px",fontSize:12,fontFamily:"var(--mono)"}}>
+                  {DELTA>0?"↑":"↓"}{Math.abs(DELTA)} pts this week
+                </span>
+              </div>
+              <div style={{fontSize:11,color:"var(--text3)",fontFamily:"var(--mono)"}}>Based on 4 signals</div>
+            </div>
+          </div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
+            {[
+              {label:"NRR",         value:`${CURRENT.nrr}%`,         sub:"Jan cohort",       color:"var(--green)"},
+              {label:"Inbound",     value:`${CURRENT.inboundRate}%`, sub:"Market-led",       color:"var(--blue)"},
+              {label:"Activation",  value:`${CURRENT.activationWoW}%`,sub:"Near ceiling",    color:"var(--violet)"},
+              {label:"Rev WoW",     value:`${CURRENT.revenueWoW}%`, sub:tier.label,          color:tier.color},
+            ].map((c,i)=>(
+              <div key={i} className="card" style={{background:"var(--surface)",border:"1px solid var(--border)",borderRadius:12,padding:"14px 16px",animation:`fadeUp 0.35s cubic-bezier(0.22,1,0.36,1) ${90+i*40}ms both`}}>
+                <div style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)",textTransform:"uppercase",letterSpacing:"0.08em",marginBottom:8}}>{c.label}</div>
+                <div style={{fontSize:24,fontWeight:800,fontFamily:"var(--display)",color:c.color,lineHeight:1,marginBottom:4}}>{c.value}</div>
+                <div style={{fontSize:11,color:"var(--text3)",fontFamily:"var(--body)"}}>{c.sub}</div>
+              </div>
+            ))}
+          </div>
+        </>
+      ) : (
+        /* Desktop: 4-column row */
+        <div style={{display:"grid",gridTemplateColumns:"auto 1fr 1fr 1fr",gap:12}}>
+          <div className="card" style={{background:"var(--surface)",border:"1px solid var(--border)",borderRadius:12,padding:"18px 22px",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",animation:"fadeUp 0.35s cubic-bezier(0.22,1,0.36,1) 60ms both"}}>
+            <div style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)",textTransform:"uppercase",letterSpacing:"0.1em",marginBottom:10,textAlign:"center"}}>Momentum Score</div>
+            <ScoreRing score={animScore} color={scoreColor} size={100}/>
+            <div style={{display:"flex",alignItems:"center",gap:6,marginTop:8}}>
+              <span style={{background:DELTA>0?"var(--green-dim)":"var(--red-dim)",color:DELTA>0?"var(--green)":"var(--red)",borderRadius:20,padding:"2px 10px",fontSize:11,fontFamily:"var(--mono)"}}>
+                {DELTA>0?"↑":"↓"}{Math.abs(DELTA)} pts
+              </span>
+            </div>
+          </div>
+          {[
+            {label:"Net Revenue Retention",value:`${CURRENT.nrr}%`,        sub:"Jan cohort expanding", color:"var(--green)"},
+            {label:"Inbound Demand Rate",  value:`${CURRENT.inboundRate}%`,sub:"Market-led · 68% pull",color:"var(--blue)"},
+            {label:"Activation WoW",       value:`${CURRENT.activationWoW}%`,sub:"Near PG ceiling",   color:"var(--violet)"},
+          ].map((c,i)=>(
+            <div key={i} className="card" style={{background:"var(--surface)",border:"1px solid var(--border)",borderRadius:12,padding:"18px 20px",animation:`fadeUp 0.35s cubic-bezier(0.22,1,0.36,1) ${90+i*30}ms both`}}>
+              <div style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)",textTransform:"uppercase",letterSpacing:"0.1em",marginBottom:10}}>{c.label}</div>
+              <div style={{fontSize:28,fontWeight:800,fontFamily:"var(--display)",color:c.color,lineHeight:1,marginBottom:6}}>{c.value}</div>
+              <div style={{fontSize:11,color:"var(--text3)",fontFamily:"var(--body)"}}>{c.sub}</div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Score breakdown + activity — stack on mobile */}
+      <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"1fr 1fr",gap:isMobile?12:12}}>
+        <div className="card" style={{background:"var(--surface)",border:"1px solid var(--border)",borderRadius:12,padding:"18px 20px",animation:"fadeUp 0.35s cubic-bezier(0.22,1,0.36,1) 180ms both"}}>
+          <div style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)",textTransform:"uppercase",letterSpacing:"0.1em",marginBottom:16}}>Score Breakdown</div>
+          <div style={{display:"flex",flexDirection:"column",gap:11}}>
+            {BREAKDOWN.map((item,i)=>{
+              const pct=(item.score/item.max)*100;
+              const c=item.isNS?tier.color:pct>=75?"var(--green)":pct>=45?"var(--blue)":"var(--amber)";
+              return(
+                <div key={item.label}>
+                  <div style={{display:"flex",justifyContent:"space-between",marginBottom:5}}>
+                    <div style={{display:"flex",alignItems:"center",gap:6}}>
+                      <span style={{fontSize:11,color:item.isNS?tier.color:"var(--text2)",fontFamily:"var(--mono)",fontWeight:item.isNS?600:400}}>{item.label}</span>
+                      {item.isNS&&<span style={{fontSize:8,background:tier.bg,color:tier.color,border:`1px solid ${tier.border}`,borderRadius:3,padding:"1px 5px",fontFamily:"var(--mono)"}}>★ NS</span>}
+                    </div>
+                    <div style={{display:"flex",gap:8,alignItems:"center"}}>
+                      <span style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)"}}>{item.val}{item.unit}</span>
+                      <span style={{fontSize:11,color:c,fontFamily:"var(--mono)",fontWeight:600}}>{item.score}/{item.max}</span>
+                    </div>
+                  </div>
+                  <div style={{height:item.isNS?7:5,background:"var(--surface3)",borderRadius:3,overflow:"hidden"}}>
+                    <div className="bar-fill" style={{height:"100%",width:`${pct}%`,background:c,borderRadius:3,animationDelay:`${i*80+200}ms`,boxShadow:item.isNS?`0 0 6px ${c}66`:"none"}}/>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="card" style={{background:"var(--surface)",border:"1px solid var(--border)",borderRadius:12,padding:"18px 20px",animation:"fadeUp 0.35s cubic-bezier(0.22,1,0.36,1) 210ms both"}}>
+          <div style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)",textTransform:"uppercase",letterSpacing:"0.1em",marginBottom:14}}>Activity Feed</div>
+          {[
+            {icon:"💰",text:"Revenue hit $42.3k — +7.9% WoW",        time:"Now",       accent:true},
+            {icon:"👁️", text:"Sequoia partner viewed data room 3×",    time:"2h ago",    accent:false},
+            {icon:"🎉",text:"NRR crossed 110% milestone",              time:"Yesterday", accent:false},
+            {icon:"⚡",text:"Slack integration hit 500 MAU",           time:"3d ago",    accent:false},
+          ].map((item,i)=>(
+            <div key={i} style={{display:"flex",gap:10,padding:"9px 0",borderBottom:i<3?"1px solid var(--border)":"none",alignItems:"flex-start"}}>
+              <span style={{fontSize:13,lineHeight:1.4}}>{item.icon}</span>
+              <span style={{flex:1,fontSize:12,color:item.accent?"var(--text)":"var(--text2)",fontFamily:"var(--body)",lineHeight:1.45}}>{item.text}</span>
+              <span style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)",flexShrink:0,paddingTop:1}}>{item.time}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Drill-down row */}
+      <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"repeat(3,1fr)",gap:isMobile?8:10,animation:"fadeUp 0.35s cubic-bezier(0.22,1,0.36,1) 270ms both"}}>
+        {[
+          {label:"Revenue WoW",       metric:`${CURRENT.revenueWoW}% · ${tier.label}`,color:tier.color},
+          {label:"Net Rev Retention", metric:`${CURRENT.nrr}% NRR`,                   color:"var(--green)"},
+          {label:"Inbound Demand",    metric:`${CURRENT.inboundRate}% inbound`,        color:"var(--blue)"},
+        ].map((item,i)=>(
+          <button key={i} onClick={()=>onNavigate("deepdive")} className="drill-row" style={{background:"var(--surface)",border:"1px solid var(--border)",borderRadius:10,padding:"13px 16px",textAlign:"left",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+            <div>
+              <div style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)",marginBottom:5}}>{item.label}</div>
+              <div style={{fontSize:13,fontWeight:700,fontFamily:"var(--display)",color:item.color}}>{item.metric}</div>
+            </div>
+            <ChevronRight size={13} color="var(--text3)"/>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ─── One-Pager ────────────────────────────────────────────────────────────────
+const OnePager = ({onNavigate,isMobile}) => {
+  const NOW=new Date("2026-10-04");
+  const [expiryWeeks,setExpiryWeeks]=useState(4);
+  const [newLabel,setNewLabel]=useState("Investor 1-pager");
+  const [exporting,setExporting]=useState(false);
+  const [previewExpired,setPreviewExpired]=useState(false);
+  const [revoking,setRevoking]=useState(null);
+  const [exports,setExports]=useState([
+    {id:"inv-001",label:"Sequoia intro packet",createdAt:new Date("2026-09-20"),expiresAt:new Date("2026-10-18"),views:3},
+    {id:"inv-002",label:"a16z cold outreach",  createdAt:new Date("2026-09-10"),expiresAt:new Date("2026-09-24"),views:1},
+  ]);
+  const tier=getPGTier(CURRENT.revenueWoW);
+  const previewExpiry=addWeeks(NOW,expiryWeeks);
+  const pStatus=previewExpired
+    ?{label:"Expired",color:"var(--red)",bg:"var(--red-dim)",border:"var(--red-border)"}
+    :linkStatus(previewExpiry);
+
+  const handleExport=()=>{
+    setExporting(true);
+    setTimeout(()=>{
+      setExports(prev=>[{id:`inv-${Date.now()}`,label:newLabel||"Investor 1-pager",createdAt:new Date(NOW),expiresAt:addWeeks(NOW,expiryWeeks),views:0},...prev]);
+      setExporting(false); setNewLabel("Investor 1-pager");
+    },1100);
+  };
+  const handleRevoke=(id)=>{
+    setRevoking(id);
+    setTimeout(()=>{setExports(prev=>prev.map(e=>e.id===id?{...e,expiresAt:new Date(NOW.getTime()-1)}:e));setRevoking(null);},700);
+  };
+
+  return (
+    <div className="view-enter" style={{display:"flex",flexDirection:"column",gap:14}}>
+
+      {/* Export config */}
+      <div className="card" style={{background:"var(--surface)",border:"1px solid var(--border2)",borderRadius:14,padding:isMobile?"16px":"20px 22px"}}>
+        <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:16}}>
+          <Clock size={13} color="var(--text3)"/>
+          <span style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)",textTransform:"uppercase",letterSpacing:"0.1em"}}>Export Settings</span>
+        </div>
+        <div style={{display:"flex",flexDirection:"column",gap:12}}>
+          <div>
+            <div style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)",marginBottom:6}}>Link label</div>
+            <input value={newLabel} onChange={e=>setNewLabel(e.target.value)} className="styled-input"
+              placeholder="e.g. Sequoia intro packet"
+              style={{width:"100%",background:"var(--surface2)",border:"1px solid var(--border2)",borderRadius:8,padding:"9px 12px",color:"var(--text)",fontSize:13,fontFamily:"var(--body)"}}/>
+          </div>
+          <div>
+            <div style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)",marginBottom:6}}>Active for</div>
+            <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+              {WEEK_OPTIONS.map(w=>(
+                <button key={w} onClick={()=>setExpiryWeeks(w)} className={`week-btn${expiryWeeks===w?" selected":""}`}
+                  style={{padding:isMobile?"8px 14px":"7px 12px",borderRadius:8,fontSize:12,fontFamily:"var(--mono)",background:expiryWeeks===w?"var(--green)":"var(--surface2)",border:expiryWeeks===w?"none":"1px solid var(--border2)",color:expiryWeeks===w?"#030a07":"var(--text2)",flex:isMobile?"1":undefined,minWidth:isMobile?0:undefined,textAlign:"center"}}>
+                  {w}w
+                </button>
+              ))}
+            </div>
+          </div>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+            <div>
+              <div style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)",marginBottom:2}}>Expires</div>
+              <div style={{fontSize:12,color:"var(--text2)",fontFamily:"var(--mono)"}}>{fmtDate(addWeeks(NOW,expiryWeeks))}</div>
+            </div>
+            <button onClick={handleExport} disabled={exporting} className="btn-primary"
+              style={{display:"flex",alignItems:"center",gap:6,background:"var(--green)",border:"none",borderRadius:8,padding:"10px 18px",color:"#030a07",fontSize:13,fontWeight:700,fontFamily:"var(--body)",opacity:exporting?0.65:1}}>
+              <Download size={14}/>{exporting?"Generating…":"Export PDF"}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Export list */}
+      {exports.length>0&&(
+        <div className="card" style={{background:"var(--surface)",border:"1px solid var(--border)",borderRadius:14,overflow:"hidden"}}>
+          <div style={{padding:"14px 18px",borderBottom:"1px solid var(--border)",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+            <span style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)",textTransform:"uppercase",letterSpacing:"0.1em"}}>Exported Links · <span style={{color:"var(--green)"}}>{exports.filter(e=>daysLeft(e.expiresAt)>0).length} active</span></span>
+            <span style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)"}}>{exports.filter(e=>daysLeft(e.expiresAt)<=0).length} expired</span>
+          </div>
+          {exports.map((e,i)=>{
+            const st=linkStatus(e.expiresAt);
+            const isExp=daysLeft(e.expiresAt)<=0;
+            const totalD=Math.max(1,Math.round((e.expiresAt-e.createdAt)/86400000));
+            const usedD=Math.min(totalD,Math.round((NOW-e.createdAt)/86400000));
+            const barPct=Math.min(100,Math.round((usedD/totalD)*100));
+            return(
+              <div key={e.id} className="export-row" style={{padding:"12px 18px",borderBottom:i<exports.length-1?"1px solid var(--border)":"none",opacity:isExp?0.5:1,display:"flex",gap:12,alignItems:"center"}}>
+                <div style={{flex:1,minWidth:0}}>
+                  <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:6,flexWrap:"wrap"}}>
+                    <span style={{fontSize:12,color:"var(--text)",fontFamily:"var(--body)",fontWeight:500,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{e.label}</span>
+                    <span style={{background:st.bg,color:st.color,border:`1px solid ${st.border}`,borderRadius:20,padding:"2px 9px",fontSize:10,fontFamily:"var(--mono)",flexShrink:0}}>{st.label}</span>
+                  </div>
+                  <div style={{height:3,background:"var(--surface3)",borderRadius:2,marginBottom:5}}>
+                    <div style={{height:"100%",width:`${barPct}%`,background:isExp?"var(--red)":barPct>70?"var(--amber)":"var(--green)",borderRadius:2}}/>
+                  </div>
+                  <div style={{display:"flex",justifyContent:"space-between"}}>
+                    <span style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)"}}>Created {fmtDate(e.createdAt)}</span>
+                    <span style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)"}}>{e.views} views · {fmtDate(e.expiresAt)}</span>
+                  </div>
+                </div>
+                {!isExp&&(
+                  <button onClick={()=>handleRevoke(e.id)} className="revoke-btn"
+                    style={{fontSize:11,color:"var(--text3)",background:"none",border:"1px solid var(--border2)",borderRadius:6,padding:"6px 11px",fontFamily:"var(--body)",flexShrink:0}}>
+                    {revoking===e.id?"…":"Revoke"}
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Preview header */}
+      <div style={{display:"flex",alignItems:"center",gap:10}}>
+        <div style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)",textTransform:"uppercase",letterSpacing:"0.1em",whiteSpace:"nowrap"}}>1-Pager Preview</div>
+        <div style={{flex:1,height:1,background:"var(--border)"}}/>
+        <button onClick={()=>setPreviewExpired(p=>!p)} className="btn-ghost"
+          style={{fontSize:10,color:previewExpired?"var(--red)":"var(--text3)",background:"none",border:`1px solid ${previewExpired?"var(--red-border)":"var(--border2)"}`,borderRadius:6,padding:"5px 11px",fontFamily:"var(--mono)",whiteSpace:"nowrap"}}>
+          {previewExpired?"▶ Show active":"Simulate expired →"}
+        </button>
+      </div>
+
+      {previewExpired&&(
+        <div style={{background:"var(--red-dim)",border:"1px solid var(--red-border)",borderRadius:10,padding:"12px 16px",display:"flex",gap:10,alignItems:"center"}}>
+          <span style={{fontSize:14}}>⛔</span>
+          <div>
+            <div style={{fontSize:12,fontWeight:600,color:"var(--red)",fontFamily:"var(--body)"}}>This link has expired</div>
+            <div style={{fontSize:11,color:"var(--text3)",fontFamily:"var(--mono)",marginTop:2}}>Investor view — all data is locked.</div>
+          </div>
+        </div>
+      )}
+
+      {/* Document */}
+      <div style={{background:"var(--surface)",border:`1px solid ${previewExpired?"var(--red-border)":"var(--border)"}`,borderRadius:14,overflow:"hidden",position:"relative"}}>
+        {previewExpired&&(
+          <div style={{position:"absolute",top:0,left:0,right:0,bottom:0,zIndex:10,backdropFilter:"blur(8px)",background:"rgba(7,11,18,0.7)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:12}}>
+            <div style={{fontSize:36}}>🔒</div>
+            <div style={{fontSize:18,fontWeight:800,color:"var(--text)",fontFamily:"var(--display)"}}>Link Expired</div>
+            <div style={{fontSize:12,color:"var(--text3)",fontFamily:"var(--mono)",textAlign:"center",maxWidth:240,lineHeight:1.6}}>Expired {fmtDate(previewExpiry)}.<br/>Request a fresh link from the founder.</div>
+          </div>
+        )}
+
+        <div style={{padding:isMobile?"18px 16px":"24px 28px",borderBottom:"1px solid var(--border)",display:"flex",justifyContent:"space-between",alignItems:"flex-start",flexWrap:"wrap",gap:12}}>
+          <div>
+            <div style={{fontSize:isMobile?18:22,fontWeight:800,fontFamily:"var(--display)",color:"var(--text)",marginBottom:4}}>Flowly Inc.</div>
+            <div style={{fontSize:11,color:"var(--text3)",fontFamily:"var(--mono)"}}>Seed-stage B2B SaaS · Oct 4 2026</div>
+          </div>
+          <div style={{textAlign:"right"}}>
+            <div style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)",marginBottom:4}}>MOMENTUM SCORE</div>
+            <div style={{display:"flex",alignItems:"baseline",gap:5}}>
+              <span style={{fontSize:isMobile?36:44,fontWeight:800,fontFamily:"var(--display)",color:"var(--green)",lineHeight:1}}>{SCORE_NOW}</span>
+              <span style={{fontSize:12,color:"var(--text3)",fontFamily:"var(--mono)"}}>/100 ↑</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Proof grid — 2-col desktop, 1-col mobile */}
+        <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"1fr 1fr"}}>
+          {/* Growth */}
+          <div style={{padding:isMobile?"16px":"20px 24px",borderRight:isMobile?"none":"1px solid var(--border)",borderBottom:"1px solid var(--border)"}}>
+            <div style={{display:"flex",justifyContent:"space-between",marginBottom:10}}>
+              <span style={{fontSize:12,fontWeight:700,fontFamily:"var(--display)",color:"var(--text)"}}>01 · Growth</span>
+              <span style={{fontSize:10,background:"var(--green-dim)",color:"var(--green)",border:"1px solid var(--green-border)",borderRadius:20,padding:"2px 8px",fontFamily:"var(--mono)"}}>Top 15%</span>
+            </div>
+            <div style={{height:80}}>
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={activatedUsers} margin={{top:2,right:2,bottom:0,left:-28}}>
+                  <defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#10d48e" stopOpacity={0.2}/><stop offset="100%" stopColor="#10d48e" stopOpacity={0}/></linearGradient></defs>
+                  <XAxis dataKey="week" tick={{fill:"#2d3748",fontSize:8,fontFamily:"JetBrains Mono"}} axisLine={false} tickLine={false} interval={isMobile?4:2}/>
+                  <Area type="monotone" dataKey="users" stroke="#10d48e" strokeWidth={1.5} fill="url(#pg)" dot={false}/>
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+            <div style={{fontSize:13,fontWeight:700,color:"var(--green)",fontFamily:"var(--display)",marginTop:8}}>+24% WoW avg</div>
+          </div>
+
+          {/* Retention */}
+          <div style={{padding:isMobile?"16px":"20px 24px",borderBottom:"1px solid var(--border)"}}>
+            <div style={{display:"flex",justifyContent:"space-between",marginBottom:10}}>
+              <span style={{fontSize:12,fontWeight:700,fontFamily:"var(--display)",color:"var(--text)"}}>02 · Retention</span>
+              <span style={{fontSize:10,background:"var(--blue-dim)",color:"var(--blue)",border:"1px solid var(--blue-border)",borderRadius:20,padding:"2px 8px",fontFamily:"var(--mono)"}}>Expanding</span>
+            </div>
+            <div style={{height:80}}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={cohortNRR} margin={{top:2,right:2,bottom:0,left:-28}}>
+                  <XAxis dataKey="month" tick={{fill:"#2d3748",fontSize:8,fontFamily:"JetBrains Mono"}} axisLine={false} tickLine={false}/>
+                  <Bar dataKey="nrr" fill="#5b8ef5" radius={[3,3,0,0]} opacity={0.9}/>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <div style={{fontSize:13,fontWeight:700,color:"var(--blue)",fontFamily:"var(--display)",marginTop:8}}>112% NRR</div>
+          </div>
+
+          {/* Demand */}
+          <div style={{padding:isMobile?"16px":"20px 24px",borderRight:isMobile?"none":"1px solid var(--border)",borderBottom:isMobile?"1px solid var(--border)":"none"}}>
+            <div style={{display:"flex",justifyContent:"space-between",marginBottom:10}}>
+              <span style={{fontSize:12,fontWeight:700,fontFamily:"var(--display)",color:"var(--text)"}}>03 · Demand</span>
+              <span style={{fontSize:10,background:"var(--violet-dim)",color:"var(--violet)",border:"1px solid var(--violet-border)",borderRadius:20,padding:"2px 8px",fontFamily:"var(--mono)"}}>Market-led</span>
+            </div>
+            {pipelineSource.map(s=>(
+              <div key={s.name} style={{marginBottom:10}}>
+                <div style={{display:"flex",justifyContent:"space-between",marginBottom:4}}>
+                  <span style={{fontSize:11,color:"var(--text2)",fontFamily:"var(--body)"}}>{s.name}</span>
+                  <span style={{fontSize:11,color:s.color,fontFamily:"var(--mono)",fontWeight:600}}>{s.value}%</span>
+                </div>
+                <div style={{height:5,background:"var(--surface3)",borderRadius:2}}>
+                  <div style={{height:"100%",width:`${s.value}%`,background:s.color,borderRadius:2}}/>
+                </div>
+              </div>
+            ))}
+            <div style={{fontSize:13,fontWeight:700,color:"var(--violet)",fontFamily:"var(--display)"}}>68% inbound</div>
+          </div>
+
+          {/* Signals */}
+          <div style={{padding:isMobile?"16px":"20px 24px"}}>
+            <div style={{display:"flex",justifyContent:"space-between",marginBottom:10}}>
+              <span style={{fontSize:12,fontWeight:700,fontFamily:"var(--display)",color:"var(--text)"}}>04 · Signals</span>
+              <span style={{fontSize:10,background:"var(--amber-dim)",color:"var(--amber)",border:"1px solid var(--amber-border)",borderRadius:20,padding:"2px 8px",fontFamily:"var(--mono)"}}>Traction</span>
+            </div>
+            {[
+              {label:"Waitlist",    val:"1,200", delta:"+18% MoM"},
+              {label:"Email open",  val:"42%",   delta:"vs 21% avg"},
+              {label:"Slack DAU",   val:"180",   delta:"active"},
+              {label:"Investor intros",val:"3",  delta:"inbound this mo"},
+            ].map(s=>(
+              <div key={s.label} style={{display:"flex",justifyContent:"space-between",padding:"6px 0",borderBottom:"1px solid var(--border)"}}>
+                <span style={{fontSize:11,color:"var(--text3)",fontFamily:"var(--mono)"}}>{s.label}</span>
+                <div style={{display:"flex",gap:8,alignItems:"center"}}>
+                  <span style={{fontSize:12,fontWeight:700,color:"var(--text)",fontFamily:"var(--display)"}}>{s.val}</span>
+                  <span style={{fontSize:10,color:"var(--green)",fontFamily:"var(--mono)"}}>{s.delta}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Founder note */}
+        <div style={{padding:isMobile?"14px 16px":"16px 28px",borderTop:"1px solid var(--border)",background:"var(--surface2)"}}>
+          <div style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)",marginBottom:6}}>05 · FOUNDER UPDATE</div>
+          <p style={{fontSize:12,color:"var(--text2)",fontFamily:"var(--body)",lineHeight:1.65,fontStyle:"italic"}}>
+            "Launched Slack integration Oct 3. Activation spiked 40% that week. Focus: 2 enterprise pilots, Fortune 500. Closing seed in 6 weeks."
+          </p>
+        </div>
+
+        {/* Footer */}
+        <div style={{padding:isMobile?"10px 16px":"11px 28px",borderTop:"1px solid var(--border)",display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:8}}>
+          <span style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)"}}>Built with MomentumOS</span>
+          <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}}>
+            <span style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)",display:"flex",alignItems:"center",gap:4}}><Eye size={10}/> 3 views</span>
+            <span style={{fontSize:10,color:pStatus.color,fontFamily:"var(--mono)",background:pStatus.bg,border:`1px solid ${pStatus.border}`,borderRadius:20,padding:"2px 9px"}}>{pStatus.label} · {fmtDate(previewExpiry)}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ─── Deep Dive ────────────────────────────────────────────────────────────────
+const DeepDive = ({onNavigate,isMobile}) => {
+  return(
+    <div className="view-enter" style={{display:"flex",flexDirection:"column",gap:14}}>
+      <div>
+        <div style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)",textTransform:"uppercase",letterSpacing:"0.1em",marginBottom:4}}>Deep Dive</div>
+        <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}}>
+          <span style={{fontSize:isMobile?17:20,fontWeight:800,fontFamily:"var(--display)",color:"var(--text)"}}>Activation Growth</span>
+          <span style={{background:"var(--green-dim)",color:"var(--green)",border:"1px solid var(--green-border)",borderRadius:20,padding:"4px 12px",fontSize:12,fontWeight:600,fontFamily:"var(--display)"}}>+24% WoW ↑</span>
+        </div>
+      </div>
+
+      <div className="card" style={{background:"var(--surface)",border:"1px solid var(--border)",borderRadius:14,padding:isMobile?"16px":"20px 22px"}}>
+        <div style={{display:"flex",justifyContent:"space-between",marginBottom:14,flexWrap:"wrap",gap:8}}>
+          <div style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)",textTransform:"uppercase",letterSpacing:"0.1em"}}>Daily Activated Users · Last 90 Days</div>
+          <div style={{display:"flex",alignItems:"center",gap:6,fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)"}}>
+            <span style={{width:7,height:7,borderRadius:"50%",background:"var(--green)",border:"1.5px solid var(--bg)",display:"inline-block"}}/> Key event
+          </div>
+        </div>
+        <div style={{height:isMobile?150:180}}>
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={dailyActivation} margin={{top:4,right:4,bottom:0,left:-15}}>
+              <defs>
+                <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%"   stopColor="#10d48e" stopOpacity={0.22}/>
+                  <stop offset="100%" stopColor="#10d48e" stopOpacity={0}/>
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="2 4" stroke="rgba(255,255,255,0.03)" vertical={false}/>
+              <XAxis dataKey="day" tick={{fill:"#2d3748",fontSize:9,fontFamily:"JetBrains Mono"}} axisLine={false} tickLine={false} interval={isMobile?3:2}/>
+              <YAxis tick={{fill:"#2d3748",fontSize:9}} axisLine={false} tickLine={false}/>
+              <Tooltip content={<ActTip/>}/>
+              <Area type="monotone" dataKey="users" stroke="#10d48e" strokeWidth={2} fill="url(#ag)"
+                dot={(p)=>p.payload.event?<circle key={p.payload.day} cx={p.cx} cy={p.cy} r={4.5} fill="#10d48e" stroke="var(--bg)" strokeWidth={2}/>:null}/>
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* Breakdown — stack on mobile */}
+      <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"1fr 1fr",gap:12}}>
+        {[
+          {title:"By Channel",rows:[
+            {label:"Organic Search",val:45,color:"var(--green)"},
+            {label:"Referral",      val:30,color:"var(--blue)"},
+            {label:"Paid Ads",      val:25,color:"var(--amber)"},
+          ]},
+          {title:"By Feature",rows:[
+            {label:"Slack Integration",val:60,color:"var(--green)"},
+            {label:"Core Onboarding",  val:25,color:"var(--blue)"},
+            {label:"API Access",       val:15,color:"var(--amber)"},
+          ]},
+        ].map(s=>(
+          <div key={s.title} className="card" style={{background:"var(--surface)",border:"1px solid var(--border)",borderRadius:12,padding:"18px 20px"}}>
+            <div style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)",textTransform:"uppercase",letterSpacing:"0.1em",marginBottom:14}}>{s.title}</div>
+            {s.rows.map((row,i)=>(
+              <div key={row.label} style={{marginBottom:i<s.rows.length-1?12:0}}>
+                <div style={{display:"flex",justifyContent:"space-between",marginBottom:5}}>
+                  <span style={{fontSize:12,color:"var(--text2)",fontFamily:"var(--body)"}}>{row.label}</span>
+                  <span style={{fontSize:11,color:row.color,fontFamily:"var(--mono)",fontWeight:600}}>{row.val}%</span>
+                </div>
+                <div style={{height:5,background:"var(--surface3)",borderRadius:2,overflow:"hidden"}}>
+                  <div className="bar-fill" style={{height:"100%",width:`${row.val}%`,background:row.color,borderRadius:2,animationDelay:`${i*100+100}ms`,opacity:0.85}}/>
+                </div>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+
+      <div className="card" style={{background:"var(--surface)",border:"1px solid var(--border)",borderRadius:12,padding:"18px 20px"}}>
+        <div style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)",textTransform:"uppercase",letterSpacing:"0.1em",marginBottom:14}}>Insights & Actions</div>
+        <div style={{display:"flex",flexDirection:"column",gap:9}}>
+          {[
+            {icon:<Zap size={13} color="#10d48e"/>,c:"var(--green)",bg:"var(--green-dim)",border:"var(--green-border)",title:"Slack integration drove +40% spike on Oct 3",action:"Build 2 more integrations. Notion and Linear are top requests."},
+            {icon:<AlertTriangle size={13} color="var(--amber)"/>,c:"var(--amber)",bg:"var(--amber-dim)",border:"var(--amber-border)",title:"Paid CAC increased 18% this month",action:"Pause Google Ads. Reallocate to content/SEO — 3% of budget today."},
+            {icon:<TrendingUp size={13} color="var(--blue)"/>,c:"var(--blue)",bg:"var(--blue-dim)",border:"var(--blue-border)",title:"Referral is 30% of pipeline but underinvested",action:"Launch referral program — est. +15% activation from existing users."},
+          ].map((ins,i)=>(
+            <div key={i} className="insight-card" style={{display:"flex",gap:12,padding:"13px 15px",background:ins.bg,border:`1px solid ${ins.border}`,borderRadius:10}}>
+              <div style={{flexShrink:0,marginTop:1}}>{ins.icon}</div>
+              <div>
+                <div style={{fontSize:13,fontWeight:600,color:"var(--text)",fontFamily:"var(--body)",marginBottom:4}}>{ins.title}</div>
+                <div style={{fontSize:12,color:"var(--text2)",fontFamily:"var(--body)",lineHeight:1.5}}>
+                  <span style={{color:ins.c,fontWeight:600}}>Action: </span>{ins.action}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div style={{display:"flex",justifyContent:"flex-end"}}>
+        <button className="btn-ghost" style={{display:"flex",alignItems:"center",gap:6,background:"var(--surface)",border:"1px solid var(--border2)",borderRadius:8,padding:"9px 16px",color:"var(--text2)",fontSize:12,fontFamily:"var(--body)"}}>
+          <Download size={12}/> Export CSV
+        </button>
+      </div>
+    </div>
+  );
+};
+
+// ─── App Shell ────────────────────────────────────────────────────────────────
+const NAV=[
+  {id:"dashboard",label:"Dashboard",     shortLabel:"Home",  icon:<LayoutDashboard size={16}/>},
+  {id:"pdf",      label:"Investor 1-Pager",shortLabel:"1-Pager",icon:<FileBarChart2 size={16}/>},
+  {id:"deepdive", label:"Deep Dive",     shortLabel:"Dive",  icon:<GitBranch size={16}/>},
+];
+
+function App(){
+  const [view,setView]=useState("dashboard");
+  const [copied,setCopied]=useState(false);
+  const isMobile=useIsMobile();
+  const tier=getPGTier(CURRENT.revenueWoW);
+  const handleShare=()=>{setCopied(true);setTimeout(()=>setCopied(false),2000);};
+
+  return(
+    <>
+      <style>{GLOBAL_CSS}</style>
+      <div style={{minHeight:"100vh",background:"var(--bg)",display:"flex",flexDirection:"column"}}>
+
+        {/* ── Header ─────────────────────────────────────────────────────── */}
+        <header style={{height:isMobile?50:52,borderBottom:"1px solid var(--border)",display:"flex",alignItems:"center",padding:isMobile?"0 16px":"0 20px",gap:0,flexShrink:0,background:"rgba(7,11,18,0.96)",backdropFilter:"blur(12px)",position:"sticky",top:0,zIndex:50}}>
+
+          {/* Logo */}
+          <div style={{display:"flex",alignItems:"center",gap:9,marginRight:isMobile?0:24,flex:isMobile?1:undefined}}>
+            <div style={{width:28,height:28,background:"var(--green)",borderRadius:7,display:"flex",alignItems:"center",justifyContent:"center",boxShadow:"0 0 12px var(--green-glow)",flexShrink:0}}>
+              <Activity size={15} color="#030a07" strokeWidth={2.5}/>
+            </div>
+            <div style={{fontSize:13,fontWeight:700,fontFamily:"var(--display)",color:"var(--text)",lineHeight:1}}>MomentumOS</div>
+          </div>
+
+          {/* Company pill — desktop only */}
+          {!isMobile&&(
+            <div style={{display:"flex",alignItems:"center",gap:6,background:"var(--surface2)",border:"1px solid var(--border2)",borderRadius:20,padding:"4px 12px",marginRight:20,flexShrink:0}}>
+              <span style={{width:6,height:6,borderRadius:"50%",background:tier.color,animation:"pulse 2.5s ease infinite"}}/>
+              <span style={{fontSize:11,color:"var(--text2)",fontFamily:"var(--body)"}}>Flowly Inc.</span>
+              <span style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)"}}>Seed SaaS</span>
+            </div>
+          )}
+
+          {/* Desktop nav tabs */}
+          {!isMobile&&(
+            <div style={{display:"flex",gap:2,flex:1}}>
+              {NAV.map(tab=>(
+                <button key={tab.id} onClick={()=>setView(tab.id)} className={`nav-tab${view===tab.id?" is-active":""}`}
+                  style={{display:"flex",alignItems:"center",gap:6,padding:"6px 13px",borderRadius:8,fontSize:12,border:"1px solid transparent",background:"transparent",color:"var(--text3)",fontFamily:"var(--body)"}}>
+                  {tab.icon}{tab.label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Actions */}
+          <div style={{display:"flex",gap:6,flexShrink:0}}>
+            <button onClick={handleShare} className="btn-ghost"
+              style={{display:"flex",alignItems:"center",gap:isMobile?0:5,background:"var(--surface2)",border:"1px solid var(--border2)",borderRadius:8,padding:isMobile?"0 11px":"6px 13px",color:"var(--text2)",fontSize:12,fontFamily:"var(--body)",height:34}}>
+              <Share2 size={14}/>{!isMobile&&<span style={{marginLeft:5}}>{copied?"Copied!":"Share"}</span>}
+            </button>
+            <button onClick={()=>setView("pdf")} className="btn-primary"
+              style={{display:"flex",alignItems:"center",gap:isMobile?0:5,background:"var(--green)",border:"none",borderRadius:8,padding:isMobile?"0 11px":"6px 13px",color:"#030a07",fontSize:12,fontWeight:700,fontFamily:"var(--body)",height:34}}>
+              <Download size={14}/>{!isMobile&&<span style={{marginLeft:5}}>Export</span>}
+            </button>
+          </div>
+        </header>
+
+        {/* ── Content ────────────────────────────────────────────────────── */}
+        <main style={{flex:1,padding:isMobile?"16px 14px 80px":"24px 24px 40px",maxWidth:900,width:"100%",margin:"0 auto"}}>
+          <div key={view}>
+            {view==="dashboard"&&<Dashboard onNavigate={setView} isMobile={isMobile}/>}
+            {view==="pdf"      &&<OnePager  onNavigate={setView} isMobile={isMobile}/>}
+            {view==="deepdive" &&<DeepDive  onNavigate={setView} isMobile={isMobile}/>}
+          </div>
+        </main>
+
+        {/* ── Desktop status bar ──────────────────────────────────────────── */}
+        {!isMobile&&(
+          <footer style={{height:32,borderTop:"1px solid var(--border)",display:"flex",alignItems:"center",padding:"0 20px",justifyContent:"space-between",flexShrink:0}}>
+            <div style={{display:"flex",alignItems:"center",gap:14}}>
+              <LiveDot color={tier.color}/>
+              <span style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)"}}>Revenue WoW: <span style={{color:tier.color}}>{CURRENT.revenueWoW}% · {tier.label}</span></span>
+            </div>
+            <div style={{display:"flex",alignItems:"center",gap:14}}>
+              <span style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)"}}>Score: <span style={{color:"var(--green)"}}>{SCORE_NOW}/100</span> ↑{DELTA}pts</span>
+              <span style={{fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)"}}>Oct 4 2026</span>
+            </div>
+          </footer>
+        )}
+
+        {/* ── Mobile bottom tab bar ───────────────────────────────────────── */}
+        {isMobile&&(
+          <nav style={{position:"fixed",bottom:0,left:0,right:0,height:60,background:"rgba(7,11,18,0.97)",backdropFilter:"blur(16px)",borderTop:"1px solid var(--border2)",display:"flex",zIndex:50}}>
+            {NAV.map(tab=>{
+              const active=view===tab.id;
+              return(
+                <button key={tab.id} onClick={()=>setView(tab.id)} className={`bot-tab${active?" is-active":""}`}
+                  style={{color:active?"var(--green)":"var(--text3)",fontFamily:"var(--body)"}}>
+                  <span style={{opacity:active?1:0.55}}>{tab.icon}</span>
+                  <span style={{fontSize:10,fontWeight:active?600:400,letterSpacing:"0.01em"}}>{tab.shortLabel}</span>
+                  {active&&<span style={{position:"absolute",bottom:0,width:28,height:2,background:"var(--green)",borderRadius:1,left:"50%",transform:"translateX(-50%)"}}/>}
+                </button>
+              );
+            })}
+          </nav>
+        )}
+      </div>
+    </>
+  );
+}
+
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>

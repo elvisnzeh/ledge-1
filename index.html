@@ -1,0 +1,2690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fundingnow — Funding on Demand</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0a0a0a;
+    --white: #fafaf7;
+    --cream: #f5f2eb;
+    --accent: #00f0ff;
+    --accent-dark: #00c8e0;
+    --muted: #6b6b65;
+    --border: rgba(10,10,10,0.1);
+    --card-bg: #ffffff;
+    --serif: 'Instrument Serif', Georgia, serif;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--white);
+    color: var(--black);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 60px;
+    background: rgba(250,250,247,0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: var(--serif);
+    font-size: 22px;
+    letter-spacing: -0.5px;
+    color: var(--black);
+    text-decoration: none;
+  }
+
+  .logo span { color: var(--accent-dark); }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    text-decoration: none;
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 400;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--black); }
+
+  .nav-cta {
+    background: var(--black);
+    color: var(--white) !important;
+    padding: 10px 22px;
+    border-radius: 100px;
+    font-weight: 500 !important;
+    font-size: 14px !important;
+    transition: background 0.2s !important;
+  }
+  .nav-cta:hover { background: #2a2a2a !important; color: var(--white) !important; }
+
+  .nav-login {
+    background: transparent;
+    color: var(--black);
+    padding: 10px 22px;
+    border-radius: 100px;
+    font-weight: 500;
+    font-size: 14px;
+    border: 1.5px solid var(--border);
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: all 0.2s;
+  }
+  .nav-login:hover { border-color: var(--black); }
+
+  .hero-login-hint {
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .hero-login-link {
+    background: none;
+    border: none;
+    font-size: 13px;
+    font-family: var(--sans);
+    color: var(--black);
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    padding: 0;
+  }
+  .hero-login-link:hover { color: var(--muted); }
+
+  .mobile-login {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    font-size: 17px;
+    color: var(--black);
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    font-family: var(--sans);
+  }
+
+
+  /* HERO */
+  .hero {
+    padding: 160px 60px 100px;
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent);
+    color: var(--black);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 100px;
+    margin-bottom: 28px;
+  }
+
+  .hero-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--black);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(44px, 5vw, 68px);
+    line-height: 1.1;
+    letter-spacing: -1.5px;
+    margin-bottom: 24px;
+    font-weight: 400;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--muted);
+  }
+
+  .hero-desc {
+    font-size: 17px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 40px;
+    max-width: 420px;
+  }
+
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--black);
+    padding: 14px 32px;
+    border-radius: 100px;
+    font-weight: 600;
+    font-size: 15px;
+    text-decoration: none;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-primary:hover { background: var(--accent-dark); transform: translateY(-1px); }
+
+  .btn-secondary {
+    color: var(--black);
+    font-size: 15px;
+    text-decoration: none;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+  }
+  .btn-secondary:hover { opacity: 1; }
+
+  .hero-right {
+    position: relative;
+  }
+
+  .hero-card {
+    background: var(--black);
+    border-radius: 24px;
+    padding: 32px;
+    color: var(--white);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-card::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    background: var(--accent);
+    border-radius: 50%;
+    opacity: 0.15;
+  }
+
+  .hero-card-label {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.5;
+    margin-bottom: 20px;
+  }
+
+  .hero-card-amount {
+    font-family: var(--serif);
+    font-size: 52px;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .hero-card-sub {
+    font-size: 13px;
+    opacity: 0.5;
+    margin-bottom: 28px;
+  }
+
+  .hero-card-bar {
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 100px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+
+  .hero-card-fill {
+    height: 100%;
+    width: 73%;
+    background: var(--accent);
+    border-radius: 100px;
+    animation: fillBar 2s ease-out forwards;
+  }
+
+  @keyframes fillBar {
+    from { width: 0; }
+    to { width: 73%; }
+  }
+
+  .hero-card-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    opacity: 0.5;
+    margin-bottom: 28px;
+  }
+
+  .hero-card-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .hero-tag {
+    background: rgba(255,255,255,0.08);
+    padding: 6px 12px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .hero-tag.active {
+    background: var(--accent);
+    color: var(--black);
+  }
+
+  .floating-pill {
+    position: absolute;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 10px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  }
+
+  .floating-pill .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .pill-1 { top: -20px; right: 20px; animation: float1 4s ease-in-out infinite; }
+  .pill-2 { bottom: 20px; left: -30px; animation: float2 4s ease-in-out infinite; animation-delay: 1s; }
+
+  @keyframes float1 {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes float2 {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(8px); }
+  }
+
+  /* LOGOS */
+  .logos-section {
+    padding: 60px 60px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--cream);
+  }
+
+  .logos-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 60px;
+    overflow: hidden;
+  }
+
+  .logos-label {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  .logos-track {
+    display: flex;
+    align-items: center;
+    gap: 56px;
+    animation: scrollLogos 20s linear infinite;
+    white-space: nowrap;
+  }
+
+  @keyframes scrollLogos {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  .logo-item {
+    font-family: var(--serif);
+    font-size: 18px;
+    color: var(--muted);
+    opacity: 0.6;
+    letter-spacing: -0.5px;
+    flex-shrink: 0;
+  }
+
+  /* HOW IT WORKS */
+  .section {
+    padding: 100px 60px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-tag {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--accent-dark);
+    margin-bottom: 16px;
+  }
+
+  .section-heading {
+    font-family: var(--serif);
+    font-size: clamp(34px, 4vw, 52px);
+    font-weight: 400;
+    letter-spacing: -1px;
+    line-height: 1.15;
+    margin-bottom: 60px;
+    max-width: 600px;
+  }
+
+  .section-heading em { font-style: italic; color: var(--muted); }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    background: var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  .step-card {
+    background: var(--white);
+    padding: 40px 36px;
+    position: relative;
+  }
+
+  .step-num {
+    font-family: var(--serif);
+    font-size: 72px;
+    font-weight: 400;
+    color: var(--cream);
+    line-height: 1;
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .step-icon {
+    width: 44px;
+    height: 44px;
+    background: var(--accent);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    font-size: 20px;
+  }
+
+  .step-card h3 {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 400;
+    margin-bottom: 12px;
+    letter-spacing: -0.3px;
+  }
+
+  .step-card p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* BENEFITS */
+  .benefits-section {
+    padding: 100px 60px;
+    background: var(--black);
+    color: var(--white);
+  }
+
+  .benefits-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .benefits-inner .section-tag { color: var(--accent); }
+
+  .benefits-inner .section-heading { color: var(--white); margin-bottom: 60px; }
+  .benefits-inner .section-heading em { color: rgba(255,255,255,0.4); }
+
+  .benefits-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  .benefit-card {
+    background: var(--black);
+    padding: 44px;
+    border: 1px solid rgba(255,255,255,0.06);
+    transition: background 0.2s;
+  }
+
+  .benefit-card:hover { background: #111; }
+
+  .benefit-icon {
+    font-size: 28px;
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .benefit-card h3 {
+    font-family: var(--serif);
+    font-size: 24px;
+    font-weight: 400;
+    margin-bottom: 12px;
+    letter-spacing: -0.5px;
+  }
+
+  .benefit-card p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.45);
+    line-height: 1.75;
+  }
+
+  /* PRICING */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    margin-top: 0;
+  }
+
+  .pricing-card {
+    background: var(--card-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 24px;
+    padding: 44px;
+    position: relative;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .pricing-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+  }
+
+  .pricing-card.featured {
+    background: var(--black);
+    color: var(--white);
+    border-color: var(--black);
+  }
+
+  .pricing-badge {
+    display: inline-block;
+    background: var(--accent);
+    color: var(--black);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 100px;
+    margin-bottom: 24px;
+  }
+
+  .pricing-name {
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 400;
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+
+  .pricing-desc {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 36px;
+  }
+
+  .pricing-card.featured .pricing-desc { color: rgba(255,255,255,0.45); }
+
+  .pricing-price {
+    font-family: var(--serif);
+    font-size: 52px;
+    font-weight: 400;
+    line-height: 1;
+    margin-bottom: 6px;
+    letter-spacing: -1px;
+  }
+
+  .pricing-period {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 36px;
+  }
+
+  .pricing-card.featured .pricing-period { color: rgba(255,255,255,0.4); }
+
+  .pricing-features {
+    list-style: none;
+    margin-bottom: 36px;
+  }
+
+  .pricing-features li {
+    font-size: 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .pricing-card.featured .pricing-features li {
+    border-color: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.8);
+  }
+
+  .pricing-features li::before {
+    content: '';
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+    background-image: url("data:image/svg+xml,%3Csvg width='10' height='8' viewBox='0 0 10 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 4l3 3 5-6' stroke='%230a0a0a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+  }
+
+  .pricing-cta {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    border-radius: 100px;
+    font-weight: 600;
+    font-size: 15px;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+
+  .pricing-cta-dark {
+    background: var(--black);
+    color: var(--white);
+  }
+  .pricing-cta-dark:hover { background: #222; }
+
+  .pricing-cta-accent {
+    background: var(--accent);
+    color: var(--black);
+  }
+  .pricing-cta-accent:hover { background: var(--accent-dark); }
+
+  /* TESTIMONIALS / VIDEO GRID */
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .video-card {
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .video-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 48px rgba(0,0,0,0.1);
+  }
+
+  .video-thumb {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16/9;
+    overflow: hidden;
+  }
+
+  .video-thumb-bg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .video-thumb-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+  .video-card:hover .video-thumb-overlay { background: rgba(0,0,0,0.15); }
+
+  .play-btn {
+    width: 52px; height: 52px;
+    background: rgba(255,255,255,0.95);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    transition: transform 0.2s;
+  }
+  .video-card:hover .play-btn { transform: scale(1.1); }
+
+  .play-btn svg { margin-left: 3px; }
+
+  .video-duration {
+    position: absolute;
+    bottom: 10px; right: 10px;
+    background: rgba(0,0,0,0.75);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 7px;
+    border-radius: 4px;
+    letter-spacing: 0.03em;
+  }
+
+  .video-info {
+    padding: 18px 20px 20px;
+  }
+
+  .video-title {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--black);
+    margin-bottom: 10px;
+  }
+
+  .video-author {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .author-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    font-size: 11px;
+    color: var(--black);
+    flex-shrink: 0;
+  }
+
+  .author-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--black);
+  }
+
+  .author-title {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .video-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .yt-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #ff0000;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.04em;
+  }
+
+  .video-views {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* Lightbox */
+  .video-lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .video-lightbox.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .lightbox-inner {
+    width: 100%;
+    max-width: 820px;
+    position: relative;
+  }
+  .lightbox-close {
+    position: absolute;
+    top: -44px; right: 0;
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 28px;
+    cursor: pointer;
+    line-height: 1;
+    opacity: 0.8;
+    transition: opacity 0.2s;
+  }
+  .lightbox-close:hover { opacity: 1; }
+  .lightbox-video {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: #000;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+  .lightbox-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    color: #fff;
+    background: #111;
+  }
+  .lightbox-placeholder .big-play {
+    width: 72px; height: 72px;
+    background: #ff0000;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .lightbox-placeholder p {
+    font-size: 14px;
+    opacity: 0.6;
+  }
+  .lightbox-title {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    margin-top: 16px;
+    opacity: 0.85;
+  }
+
+  /* FAQ */
+  .faq-list {
+    max-width: 760px;
+  }
+
+  .faq-item {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .faq-q {
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 24px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    font-family: var(--sans);
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--black);
+    text-align: left;
+    gap: 20px;
+  }
+
+  .faq-q:hover { color: var(--muted); }
+
+  .faq-icon {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--cream);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 18px;
+    transition: transform 0.3s;
+    color: var(--black);
+  }
+
+  .faq-icon.open { transform: rotate(45deg); }
+
+  .faq-a {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.8;
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height 0.3s ease, padding 0.3s;
+  }
+
+  .faq-a.open {
+    max-height: 300px;
+    padding-bottom: 24px;
+  }
+
+  /* CTA SECTION */
+  .cta-section {
+    padding: 80px 60px;
+  }
+
+  .cta-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    background: var(--accent);
+    border-radius: 32px;
+    padding: 80px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 60px;
+    align-items: center;
+  }
+
+  .cta-inner h2 {
+    font-family: var(--serif);
+    font-size: clamp(36px, 4vw, 54px);
+    font-weight: 400;
+    letter-spacing: -1px;
+    line-height: 1.15;
+  }
+
+  .cta-inner h2 em { font-style: italic; }
+
+  .cta-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+
+  .btn-dark {
+    background: var(--black);
+    color: var(--white);
+    padding: 16px 36px;
+    border-radius: 100px;
+    font-weight: 600;
+    font-size: 15px;
+    text-decoration: none;
+    text-align: center;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  .btn-dark:hover { background: #222; }
+
+  .cta-note {
+    font-size: 12px;
+    color: rgba(0,0,0,0.5);
+    text-align: center;
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 40px 60px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-logo {
+    font-family: var(--serif);
+    font-size: 20px;
+    color: var(--black);
+    text-decoration: none;
+  }
+
+  .footer-logo span { color: var(--accent-dark); }
+
+  .footer-links {
+    display: flex;
+    gap: 28px;
+    list-style: none;
+  }
+
+  .footer-links a {
+    font-size: 13px;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .footer-links a:hover { color: var(--black); }
+  .footer-link-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-link-btn:hover { color: var(--black); }
+
+  .nav-scroll-btn {
+    background: none;
+    border: none;
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--muted);
+    cursor: pointer;
+    font-weight: 400;
+    padding: 0;
+    transition: color 0.2s;
+  }
+  .nav-scroll-btn:hover { color: var(--black); }
+  .mobile-scroll-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    font-size: 17px;
+    color: var(--black);
+    padding: 14px 0;
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: color 0.2s;
+  }
+  .mobile-scroll-btn:hover { color: var(--muted); }
+
+
+  .footer-copy {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  button.btn-primary, button.btn-dark,
+  button.pricing-cta, button.nav-cta, button.mobile-cta {
+    font-family: var(--sans);
+    cursor: pointer;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+  }
+
+  /* Delay helpers */
+  .d1 { transition-delay: 0.1s; }
+  .d2 { transition-delay: 0.2s; }
+  .d3 { transition-delay: 0.3s; }
+
+  /* HAMBURGER */
+  .nav-hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 4px;
+  }
+  .nav-hamburger span {
+    display: block;
+    width: 24px;
+    height: 2px;
+    background: var(--black);
+    border-radius: 2px;
+    transition: all 0.3s;
+  }
+  .nav-hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .nav-hamburger.open span:nth-child(2) { opacity: 0; }
+  .nav-hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  /* MOBILE MENU DRAWER */
+  .mobile-menu {
+    display: none;
+    position: fixed;
+    top: 65px; left: 0; right: 0;
+    background: rgba(250,250,247,0.98);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    z-index: 99;
+    padding: 24px 24px 32px;
+    flex-direction: column;
+    gap: 0;
+    transform: translateY(-10px);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+  }
+  .mobile-menu.open {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: all;
+  }
+  .mobile-menu a {
+    text-decoration: none;
+    font-size: 17px;
+    color: var(--black);
+    font-weight: 400;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    display: block;
+    transition: color 0.2s;
+  }
+  .mobile-menu a:hover { color: var(--muted); }
+  .mobile-menu .mobile-cta {
+    background: var(--black);
+    color: var(--white) !important;
+    padding: 14px 24px;
+    border-radius: 100px;
+    font-weight: 600 !important;
+    text-align: center;
+    margin-top: 20px;
+    border-bottom: none !important;
+  }
+
+  /* ── TABLET (≤900px) ── */
+  @media (max-width: 900px) {
+    nav { padding: 18px 24px; }
+
+    .nav-links { display: none; }
+    .nav-hamburger { display: flex; }
+    .mobile-menu { display: flex; }
+
+    .hero {
+      grid-template-columns: 1fr;
+      padding: 120px 24px 60px;
+      gap: 48px;
+    }
+
+    .hero h1 { font-size: clamp(38px, 8vw, 54px); }
+    .hero-desc { max-width: 100%; font-size: 16px; }
+
+    .pill-1 { top: -16px; right: 8px; font-size: 12px; padding: 8px 14px; }
+    .pill-2 { bottom: 12px; left: -8px; font-size: 12px; padding: 8px 14px; }
+
+    .logos-section { padding: 40px 24px; }
+    .logos-inner { gap: 32px; }
+    .logos-label { font-size: 11px; }
+
+    .section { padding: 72px 24px; }
+
+    .steps-grid { grid-template-columns: 1fr; }
+    .step-card { padding: 32px 28px; }
+
+    .benefits-section { padding: 72px 24px; }
+    .benefits-grid { grid-template-columns: 1fr; }
+    .benefit-card { padding: 36px 28px; }
+
+    .pricing-grid { grid-template-columns: 1fr 1fr; }
+    .pricing-card { padding: 36px 28px; }
+    .testimonials-grid { grid-template-columns: 1fr; gap: 16px; }
+    .video-card { max-width: 100%; }
+
+    .cta-section { padding: 40px 24px; }
+    .cta-inner {
+      grid-template-columns: 1fr;
+      gap: 36px;
+      padding: 52px 36px;
+      text-align: center;
+    }
+    .cta-actions { align-items: center; }
+
+    footer {
+      flex-direction: column;
+      gap: 24px;
+      padding: 36px 24px;
+      text-align: center;
+    }
+    .footer-links { flex-wrap: wrap; justify-content: center; gap: 16px; }
+  }
+
+  /* ── MOBILE (≤600px) ── */
+  @media (max-width: 600px) {
+    nav { padding: 16px 20px; }
+
+    .hero {
+      padding: 100px 20px 48px;
+      gap: 40px;
+    }
+
+    .hero h1 { font-size: clamp(34px, 9vw, 46px); letter-spacing: -1px; }
+    .hero-desc { font-size: 15px; }
+
+    .hero-actions { flex-direction: column; align-items: flex-start; gap: 14px; }
+    .btn-primary { width: 100%; justify-content: center; padding: 15px; }
+
+    .hero-card { padding: 24px; }
+    .hero-card-amount { font-size: 40px; }
+
+    .floating-pill { display: none; }
+
+    .logos-section { padding: 32px 20px; }
+    .logos-inner { flex-direction: column; gap: 16px; align-items: flex-start; }
+
+    .section { padding: 56px 20px; }
+    .section-heading { font-size: clamp(28px, 7vw, 38px); margin-bottom: 36px; }
+
+    .step-card { padding: 28px 20px; }
+    .step-num { font-size: 52px; }
+
+    .benefits-section { padding: 56px 20px; }
+    .benefit-card { padding: 28px 20px; }
+
+    .pricing-grid { grid-template-columns: 1fr; }
+    .pricing-price { font-size: 42px; }
+
+    .video-info { padding: 14px 16px 16px; }
+
+    .faq-q { font-size: 15px; padding: 20px 0; }
+
+    .cta-section { padding: 24px 20px; }
+    .cta-inner { padding: 40px 24px; border-radius: 24px; gap: 28px; }
+    .cta-inner h2 { font-size: clamp(28px, 7vw, 40px); }
+    .btn-dark { padding: 14px 28px; font-size: 14px; }
+
+    footer { padding: 28px 20px; gap: 20px; }
+    .footer-links { gap: 12px; }
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10,10,10,0.6);
+    backdrop-filter: blur(6px);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .modal {
+    background: var(--white);
+    border-radius: 28px;
+    padding: 44px;
+    width: 100%;
+    max-width: 520px;
+    position: relative;
+    transform: translateY(20px) scale(0.97);
+    transition: transform 0.25s ease;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal-overlay.open .modal {
+    transform: translateY(0) scale(1);
+  }
+  .modal-close {
+    position: absolute;
+    top: 20px; right: 20px;
+    background: var(--cream);
+    border: none;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--black);
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .modal-close:hover { background: var(--border); }
+  .modal-logo {
+    font-family: var(--serif);
+    font-size: 18px;
+    margin-bottom: 24px;
+    letter-spacing: -0.5px;
+  }
+  .modal-logo span { color: var(--accent-dark); }
+  .modal-title {
+    font-family: var(--serif);
+    font-size: 30px;
+    font-weight: 400;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+  }
+  .modal-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+  .modal-plan-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+  .plan-pill {
+    background: var(--cream);
+    border: 1.5px solid transparent;
+    border-radius: 100px;
+    padding: 7px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--sans);
+    color: var(--black);
+  }
+  .plan-pill:hover { border-color: var(--black); }
+  .plan-pill.active {
+    background: var(--black);
+    color: var(--white);
+    border-color: var(--black);
+  }
+  .modal-form { display: block; }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .form-group label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--black);
+  }
+  .form-group input {
+    padding: 12px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-size: 14px;
+    font-family: var(--sans);
+    color: var(--black);
+    background: var(--white);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus { border-color: var(--black); }
+  .form-group input.error { border-color: #e53e3e; }
+  .password-wrap {
+    position: relative;
+  }
+  .password-wrap input { width: 100%; padding-right: 60px; }
+  .pw-toggle {
+    position: absolute;
+    right: 14px; top: 50%;
+    transform: translateY(-50%);
+    background: none; border: none;
+    font-size: 12px; font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: var(--sans);
+  }
+  .form-error {
+    font-size: 13px;
+    color: #e53e3e;
+    margin-bottom: 8px;
+    min-height: 18px;
+  }
+  .modal-submit {
+    width: 100%;
+    background: var(--black);
+    color: var(--white);
+    border: none;
+    padding: 15px;
+    border-radius: 100px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: var(--sans);
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-bottom: 16px;
+  }
+  .modal-submit:hover { background: #222; }
+  .modal-terms {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.6;
+  }
+  .modal-terms a { color: var(--black); }
+  .modal-success {
+    display: none;
+    text-align: center;
+    padding: 20px 0;
+  }
+  .modal-success.show { display: block; }
+  .success-icon { font-size: 52px; margin-bottom: 16px; }
+  .modal-success h3 {
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 400;
+    margin-bottom: 12px;
+  }
+  .modal-success p {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 28px;
+  }
+  @media (max-width: 600px) {
+    .modal { padding: 32px 24px; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+
+
+  /* LEGAL PANELS */
+  .legal-panel {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    background: var(--white);
+    overflow-y: auto;
+    transform: translateY(100%);
+    transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+  }
+  .legal-panel.open { transform: translateY(0); }
+  .legal-panel-nav {
+    position: sticky;
+    top: 0;
+    background: rgba(250,250,247,0.96);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 10;
+  }
+  .legal-panel-logo {
+    font-family: var(--serif);
+    font-size: 18px;
+    letter-spacing: -0.5px;
+    color: var(--black);
+  }
+  .legal-panel-logo span { color: var(--accent-dark); }
+  .legal-panel-close {
+    background: var(--cream);
+    border: none;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--black);
+    transition: background 0.2s;
+    font-family: var(--sans);
+  }
+  .legal-panel-close:hover { background: var(--border); }
+  .legal-hero {
+    padding: 60px 32px 36px;
+    border-bottom: 1px solid var(--border);
+    background: var(--cream);
+  }
+  .legal-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .legal-panel-title {
+    font-family: var(--serif);
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 400;
+    letter-spacing: -1px;
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+  .legal-meta {
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .legal-body {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 48px 32px 80px;
+  }
+  .legal-body h2 {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 400;
+    letter-spacing: -0.5px;
+    margin: 40px 0 14px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    color: var(--black);
+  }
+  .legal-body h2:first-child { border-top: none; margin-top: 0; }
+  .legal-body h3 { font-size: 15px; font-weight: 600; margin: 24px 0 8px; }
+  .legal-body p { font-size: 14px; color: #333; margin-bottom: 14px; line-height: 1.85; }
+  .legal-body ul, .legal-body ol { padding-left: 18px; margin-bottom: 14px; }
+  .legal-body li { font-size: 14px; color: #333; line-height: 1.8; margin-bottom: 5px; }
+  .legal-body a { color: var(--black); text-underline-offset: 2px; }
+  .legal-highlight {
+    background: var(--cream);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 6px 6px 0;
+    padding: 16px 20px;
+    margin: 20px 0;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+  .legal-highlight strong { color: var(--black); display: block; margin-bottom: 6px; }
+  .legal-warning {
+    background: #fff8f7;
+    border-left: 3px solid #e8372a;
+    border-radius: 0 6px 6px 0;
+    padding: 16px 20px;
+    margin: 20px 0;
+    font-size: 13px;
+    color: #5a3030;
+    line-height: 1.8;
+  }
+  .legal-warning strong { color: #c0291e; display: block; margin-bottom: 6px; }
+  @media(max-width:600px){
+    .legal-panel-nav { padding: 14px 20px; }
+    .legal-hero { padding: 40px 20px 28px; }
+    .legal-body { padding: 32px 20px 60px; }
+  }
+
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="#">Funding<span>now</span></a>
+  <ul class="nav-links">
+    <li><button class="nav-scroll-btn" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">How it works</button></li>
+    <li><button class="nav-scroll-btn" onclick="document.getElementById('benefits').scrollIntoView({behavior:'smooth'})">Benefits</button></li>
+    <li><button class="nav-scroll-btn" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})">Pricing</button></li>
+    <li><button class="nav-scroll-btn" onclick="document.getElementById('faq').scrollIntoView({behavior:'smooth'})">FAQ</button></li>
+    <li><button class="nav-login" onclick="openLoginModal()">Log in</button></li>
+    <li><button class="nav-cta" onclick="openModal('Pro')">Get started</button></li>
+  </ul>
+  <button class="nav-hamburger" id="hamburger" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="loginModalOverlay" onclick="closeLoginModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeLoginModal()" aria-label="Close">&#x2715;</button>
+    <div class="modal-logo">Funding<span>now</span></div>
+    <h2 class="modal-title">Welcome back</h2>
+    <p class="modal-sub">Log in to your Fundingnow account.</p>
+
+    <div class="modal-form" id="loginForm">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" placeholder="ada@yourstartup.com" id="loginEmail">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="password-wrap">
+          <input type="password" placeholder="Your password" id="loginPassword">
+          <button class="pw-toggle" onclick="toggleLoginPassword()" type="button" id="loginPwToggle">Show</button>
+        </div>
+      </div>
+      <p class="form-error" id="loginError"></p>
+      <button class="modal-submit" onclick="handleLogin()">Log in &#x2192;</button>
+      <p class="modal-terms">Don&#39;t have an account? <a href="#" onclick="closeLoginModal(); openModal('Pro'); return false;">Sign up free</a></p>
+    </div>
+
+    <div class="modal-success" id="loginSuccess">
+      <div class="success-icon">&#x1F44B;</div>
+      <h3>Welcome back!</h3>
+      <p>Logging you into your dashboard now...</p>
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-scroll-btn" onclick="closeMenu(); document.getElementById('how').scrollIntoView({behavior:'smooth'})">How it works</button>
+  <button class="mobile-scroll-btn" onclick="closeMenu(); document.getElementById('benefits').scrollIntoView({behavior:'smooth'})">Benefits</button>
+  <button class="mobile-scroll-btn" onclick="closeMenu(); document.getElementById('pricing').scrollIntoView({behavior:'smooth'})">Pricing</button>
+  <button class="mobile-scroll-btn" onclick="closeMenu(); document.getElementById('faq').scrollIntoView({behavior:'smooth'})">FAQ</button>
+  <button class="mobile-login" onclick="closeMenu(); openLoginModal()">Log in</button>
+  <button class="mobile-cta" onclick="closeMenu(); openModal('Pro')">Get started →</button>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-badge">⚡ The pitch deck is dead. Long live momentum.</div>
+    <h1>Investors don't<br>want your deck.<br>They want <em>proof.</em></h1>
+    <p class="hero-desc">Your transaction data, your momentum, your real numbers — curated and placed in front of investors who are actively deploying in your space. No deck. No cold emails. No ghosting. Warm intros start in 48 hours.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="openModal('Pro')">Get my first warm intro →</button>
+      <p class="hero-login-hint">Already raising with us? <button onclick="openLoginModal()" class="hero-login-link">Log in to your dashboard</button></p>
+    </div>
+    <button class="btn-secondary" style="margin-top:24px;" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">See how it works ↓</button>
+  </div>
+  <div class="hero-right">
+    <div class="floating-pill pill-1"><span class="dot"></span> Term sheet signed · 2h ago</div>
+    <div class="hero-card">
+      <div class="hero-card-label">Seed Round · Series A</div>
+      <div class="hero-card-amount">$2.4M</div>
+      <div class="hero-card-sub">raised this month</div>
+      <div class="hero-card-bar"><div class="hero-card-fill"></div></div>
+      <div class="hero-card-meta"><span>$1.75M secured</span><span>73% of target</span></div>
+      <div class="hero-card-tags">
+        <span class="hero-tag active">SaaS</span>
+        <span class="hero-tag">FinTech</span>
+        <span class="hero-tag">B2B</span>
+        <span class="hero-tag">AI/ML</span>
+      </div>
+    </div>
+    <div class="floating-pill pill-2"><span class="dot"></span> 14 investor intros · this week</div>
+  </div>
+</section>
+
+<!-- LOGOS -->
+<div class="logos-section">
+  <div class="logos-inner">
+    <span class="logos-label">Founders raising with us</span>
+    <div style="overflow:hidden; flex:1">
+      <div class="logos-track">
+        <span class="logo-item">Zenvest</span>
+        <span class="logo-item">Stackr</span>
+        <span class="logo-item">Meridian VC</span>
+        <span class="logo-item">Novabridge</span>
+        <span class="logo-item">Pellucid</span>
+        <span class="logo-item">Orbit Labs</span>
+        <span class="logo-item">Foundrly</span>
+        <span class="logo-item">Keystone</span>
+        <span class="logo-item">Zenvest</span>
+        <span class="logo-item">Stackr</span>
+        <span class="logo-item">Meridian VC</span>
+        <span class="logo-item">Novabridge</span>
+        <span class="logo-item">Pellucid</span>
+        <span class="logo-item">Orbit Labs</span>
+        <span class="logo-item">Foundrly</span>
+        <span class="logo-item">Keystone</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section id="how" class="section">
+  <span class="section-tag reveal">The process</span>
+  <h2 class="section-heading reveal">Three moves.<br>One outcome: <em>funded.</em></h2>
+  <div class="steps-grid">
+    <div class="step-card reveal">
+      <span class="step-num">01</span>
+      <div class="step-icon">🎯</div>
+      <h3>Tell us what you're raising — and send us proof it's real</h3>
+      <p>Share your target raise, stage, sector, and timeline. Then send your Momentum Tracker with at least one month of viewing access to <strong>fundme@fundingnow.com</strong>. No deck. No template. Just your actual business numbers — and we get to work.</p>
+    </div>
+    <div class="step-card reveal d1">
+      <span class="step-num">02</span>
+      <div class="step-icon">⚡</div>
+      <h3>Your data goes to work — you go back to building</h3>
+      <p>We pull the signal from your Momentum Tracker and match it against investors in our network who are actively deploying in your stage and sector right now. Not last quarter. Right now. You stay focused on your business. We handle the relationship. Warm intros start as early as 48 hours.</p>
+    </div>
+    <div class="step-card reveal d2">
+      <span class="step-num">03</span>
+      <div class="step-icon">🤝</div>
+      <h3>Close on your terms. Keep every dollar.</h3>
+      <p>When the right term sheet lands — one that actually fits your vision — you close directly. We don't sit in the room, take a cut, or touch your cap table. Zero fees beyond your subscription. And if your momentum catches the eye of our Fundingnow Live investor network, you'll be invited on the show — raising live, in front of active investors and potential customers. Tankshark style.</p>
+    </div>
+  </div>
+</section>
+
+<!-- BENEFITS -->
+<section id="benefits" class="benefits-section">
+  <div class="benefits-inner">
+    <span class="section-tag">Why founders switch to this</span>
+    <h2 class="section-heading">Every reason you've<br>failed to raise — <em>eliminated.</em></h2>
+    <div class="benefits-grid">
+      <div class="benefit-card reveal">
+        <span class="benefit-icon">🧲</span>
+        <h3>No more silence. No more "we'll circle back."</h3>
+        <p>Every intro is hand-picked from 2,400+ investors who are actively deploying in your exact stage and sector — not investors who were active two years ago, not scouts with no mandate. When one of them reaches out to you, it's because they're genuinely interested. That changes everything about how a conversation starts.</p>
+      </div>
+      <div class="benefit-card reveal d1">
+        <span class="benefit-icon">📄</span>
+        <h3>Anyone can build a pretty deck. Not everyone has the numbers to back it up.</h3>
+        <p>The pitch deck era is over. Smart investors have seen 10,000 decks — they're numb to them. What they can't fake a reaction to is real transaction data, real revenue trends, real momentum. Your Bankmail data bridges the trust gap before the first conversation even starts. Build your business. Let the numbers close for you.</p>
+      </div>
+      <div class="benefit-card reveal d2">
+        <span class="benefit-icon">🚀</span>
+        <h3>Stop being asked to "send more info." Your tracker already has it.</h3>
+        <p>The Momentum Tracker puts exactly what investors need in front of them — before they have to ask. No more 10-round email chains. No more "can you share your MRR?" If an investor reaches out after seeing your tracker, they've already done their homework. That's a warm conversation, not a cold audition.</p>
+      </div>
+      <div class="benefit-card reveal d1">
+        <span class="benefit-icon">📡</span>
+        <h3>The founders who raise again fastest are the ones who never went quiet.</h3>
+        <p>The best investors back founders who communicate clearly and consistently. Your Momentum Tracker doesn't stop working after your round closes — it becomes your investor update engine. Keep your current investors informed and confident. And when you're ready to raise your next round, you're not starting from zero. You're picking up exactly where you left off — with proof of continuous momentum.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing" class="section">
+  <span class="section-tag reveal">Pricing</span>
+  <h2 class="section-heading reveal">Less than your morning<br>coffee. <em>Closes your round.</em></h2>
+  <div class="pricing-grid">
+    <div class="pricing-card reveal">
+      <div class="pricing-name">Solo-founder</div>
+      <div class="pricing-desc">You're building alone. We'll make sure the right investors find you.</div>
+      <div class="pricing-price">$2</div>
+      <div class="pricing-period">per month · cancel anytime</div>
+      <ul class="pricing-features">
+        <li>Momentum tracker</li>
+        <li>1 member</li>
+        <li>Investor matching</li>
+        <li>Investor update interface</li>
+        <li>Zero tax meter (Federal)</li>
+        <li>Fundingnow Live eligible</li>
+        <li>Team work map</li>
+      </ul>
+      <button class="pricing-cta pricing-cta-dark" onclick="openModal('Solo-founder')">Start for $2 →</button>
+    </div>
+    <div class="pricing-card reveal d1">
+      <div class="pricing-name">Starter</div>
+      <div class="pricing-desc">Your first round is the hardest. We've helped hundreds nail it.</div>
+      <div class="pricing-price">$5</div>
+      <div class="pricing-period">per month · cancel anytime</div>
+      <ul class="pricing-features">
+        <li>Momentum tracker</li>
+        <li>1–3 members</li>
+        <li>Investor matching</li>
+        <li>Investor update interface</li>
+        <li>Zero tax meter (Federal)</li>
+        <li>Fundingnow Live eligible</li>
+        <li>Team work map</li>
+        <li>Priority response within 12 hours</li>
+      </ul>
+      <button class="pricing-cta pricing-cta-dark" onclick="openModal('Starter')">Start raising →</button>
+    </div>
+    <div class="pricing-card featured reveal d1">
+      <div class="pricing-badge">Most popular</div>
+      <div class="pricing-name">Pro</div>
+      <div class="pricing-desc">You've got traction. Now get in front of investors who can write real checks.</div>
+      <div class="pricing-price">$20</div>
+      <div class="pricing-period">per month · cancel anytime</div>
+      <ul class="pricing-features">
+        <li>Momentum tracker</li>
+        <li>3–15 members</li>
+        <li>Investor matching</li>
+        <li>Investor update interface</li>
+        <li>Zero tax meter (Federal)</li>
+        <li>Fundingnow Live eligible</li>
+        <li>Team work map</li>
+        <li>Priority response within 5 hours</li>
+      </ul>
+      <button class="pricing-cta pricing-cta-accent" onclick="openModal('Pro')">Get funded faster →</button>
+    </div>
+    <div class="pricing-card reveal d2">
+      <div class="pricing-name">Premium</div>
+      <div class="pricing-desc">You're scaling fast. Your funding process should move just as fast.</div>
+      <div class="pricing-price">$50</div>
+      <div class="pricing-period">per month · cancel anytime</div>
+      <ul class="pricing-features">
+        <li>Momentum tracker</li>
+        <li>15–50 members</li>
+        <li>Investor matching</li>
+        <li>Investor update interface</li>
+        <li>Zero tax meter (Federal)</li>
+        <li>Fundingnow Live eligible</li>
+        <li>Team work map</li>
+        <li>24/7 WhatsApp access</li>
+      </ul>
+      <button class="pricing-cta pricing-cta-dark" onclick="openModal('Premium')">Scale your raise →</button>
+    </div>
+  </div>
+  <p style="margin-top:28px; font-size:13px; color:var(--muted); text-align:center;">7-day free trial on all plans. No credit card. No equity taken. No success fees. Every dollar you raise is yours.</p>
+</section>
+
+<!-- TESTIMONIALS / VIDEO -->
+<section class="section" style="padding-top:0">
+  <span class="section-tag reveal">Proof</span>
+  <h2 class="section-heading reveal">They were ghosted,<br>rejected, stuck —<br>then they <em>closed.</em></h2>
+  <div class="testimonials-grid">
+
+    <!-- Video 1 -->
+    <div class="video-card reveal" onclick="openLightbox(0)">
+      <div class="video-thumb">
+        <svg class="video-thumb-bg" viewBox="0 0 480 270" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#0f2027"/>
+              <stop offset="50%" style="stop-color:#203a43"/>
+              <stop offset="100%" style="stop-color:#2c5364"/>
+            </linearGradient>
+          </defs>
+          <rect width="480" height="270" fill="url(#g1)"/>
+          <circle cx="80" cy="60" r="90" fill="rgba(200,245,58,0.07)"/>
+          <circle cx="400" cy="200" r="110" fill="rgba(200,245,58,0.05)"/>
+          <rect x="30" y="110" width="160" height="12" rx="6" fill="rgba(255,255,255,0.15)"/>
+          <rect x="30" y="132" width="100" height="8" rx="4" fill="rgba(255,255,255,0.08)"/>
+          <circle cx="360" cy="135" r="50" fill="rgba(255,255,255,0.06)"/>
+          <text x="360" y="142" font-size="36" text-anchor="middle" fill="rgba(200,245,58,0.6)">&#x24;</text>
+        </svg>
+        <div class="video-thumb-overlay">
+          <div class="play-btn">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <path d="M5 3l11 6-11 6V3z" fill="#0a0a0a"/>
+            </svg>
+          </div>
+        </div>
+        <span class="video-duration">3:42</span>
+      </div>
+      <div class="video-info">
+        <div class="video-title">"We closed our $1.2M seed in 6 weeks — here's how"</div>
+        <div class="video-author">
+          <div class="author-avatar">AK</div>
+          <div>
+            <div class="author-name">Amaka Kalu</div>
+            <div class="author-title">CEO, Stackr · Lagos</div>
+          </div>
+        </div>
+        <div class="video-meta">
+          <span class="yt-badge">&#x25B6; YouTube</span>
+          <span class="video-views">14K views</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Video 2 -->
+    <div class="video-card reveal d1" onclick="openLightbox(1)">
+      <div class="video-thumb">
+        <svg class="video-thumb-bg" viewBox="0 0 480 270" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#1a1a2e"/>
+              <stop offset="50%" style="stop-color:#16213e"/>
+              <stop offset="100%" style="stop-color:#0f3460"/>
+            </linearGradient>
+          </defs>
+          <rect width="480" height="270" fill="url(#g2)"/>
+          <circle cx="420" cy="50" r="100" fill="rgba(200,245,58,0.06)"/>
+          <circle cx="60" cy="220" r="80" fill="rgba(200,245,58,0.04)"/>
+          <rect x="290" y="90" width="140" height="10" rx="5" fill="rgba(255,255,255,0.12)"/>
+          <rect x="290" y="110" width="90" height="8" rx="4" fill="rgba(255,255,255,0.07)"/>
+          <rect x="40" y="80" width="200" height="110" rx="12" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+          <text x="140" y="148" font-size="28" text-anchor="middle" fill="rgba(200,245,58,0.5)">&#x1F4C4;</text>
+        </svg>
+        <div class="video-thumb-overlay">
+          <div class="play-btn">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <path d="M5 3l11 6-11 6V3z" fill="#0a0a0a"/>
+            </svg>
+          </div>
+        </div>
+        <span class="video-duration">5:18</span>
+      </div>
+      <div class="video-info">
+        <div class="video-title">"The term sheet clause that nearly cost us everything"</div>
+        <div class="video-author">
+          <div class="author-avatar">MB</div>
+          <div>
+            <div class="author-name">Marcus Brandt</div>
+            <div class="author-title">Founder, Pellucid · Berlin</div>
+          </div>
+        </div>
+        <div class="video-meta">
+          <span class="yt-badge">&#x25B6; YouTube</span>
+          <span class="video-views">9.2K views</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Video 3 -->
+    <div class="video-card reveal d2" onclick="openLightbox(2)">
+      <div class="video-thumb">
+        <svg class="video-thumb-bg" viewBox="0 0 480 270" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g3" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#0d0d0d"/>
+              <stop offset="50%" style="stop-color:#1a1a1a"/>
+              <stop offset="100%" style="stop-color:#2a1f3d"/>
+            </linearGradient>
+          </defs>
+          <rect width="480" height="270" fill="url(#g3)"/>
+          <circle cx="240" cy="20" r="120" fill="rgba(200,245,58,0.05)"/>
+          <circle cx="240" cy="270" r="100" fill="rgba(168,212,32,0.06)"/>
+          <rect x="60" y="105" width="360" height="2" rx="1" fill="rgba(200,245,58,0.15)"/>
+          <rect x="60" y="118" width="220" height="2" rx="1" fill="rgba(200,245,58,0.08)"/>
+          <rect x="60" y="131" width="280" height="2" rx="1" fill="rgba(200,245,58,0.06)"/>
+          <text x="380" y="75" font-size="42" text-anchor="middle" fill="rgba(200,245,58,0.4)">A</text>
+        </svg>
+        <div class="video-thumb-overlay">
+          <div class="play-btn">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <path d="M5 3l11 6-11 6V3z" fill="#0a0a0a"/>
+            </svg>
+          </div>
+        </div>
+        <span class="video-duration">7:05</span>
+      </div>
+      <div class="video-info">
+        <div class="video-title">"From 40% of my time fundraising to under 5% — my story"</div>
+        <div class="video-author">
+          <div class="author-avatar">JT</div>
+          <div>
+            <div class="author-name">Jade Tran</div>
+            <div class="author-title">CTO, Novabridge · Singapore</div>
+          </div>
+        </div>
+        <div class="video-meta">
+          <span class="yt-badge">&#x25B6; YouTube</span>
+          <span class="video-views">21K views</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- VIDEO LIGHTBOX -->
+<div class="video-lightbox" id="videoLightbox" onclick="closeLightbox()">
+  <div class="lightbox-inner" onclick="event.stopPropagation()">
+    <button class="lightbox-close" onclick="closeLightbox()">&#x2715;</button>
+    <div class="lightbox-video">
+      <div class="lightbox-placeholder">
+        <div class="big-play">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <path d="M8 4l18 10L8 24V4z" fill="white"/>
+          </svg>
+        </div>
+        <p>Connect a YouTube URL to play this video</p>
+      </div>
+    </div>
+    <div class="lightbox-title" id="lightboxTitle"></div>
+  </div>
+</div>
+
+<!-- FAQ -->
+<section id="faq" class="section" style="padding-top:0">
+  <span class="section-tag reveal">The honest Q&A</span>
+  <h2 class="section-heading reveal">The questions every<br>skeptical founder <em>asks us.</em></h2>
+  <div class="faq-list">
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">
+        Who actually runs Fundingnow?
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-a">Fundingnow is built by ex-founders and former VC partners who have been on both sides of the table — raising over $180M and deploying over $400M across 60+ companies. When you subscribe, you work directly with a senior funding partner. Not an intern. Not a chatbot. Not a form that goes into a void.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">
+        Is my startup at the right stage for this?
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-a">If you have a product, some revenue or traction, and a clear sense of what you're trying to raise — you're ready. We work pre-seed through Series B. The earlier you are, the more the Momentum Tracker does the heavy lifting. Start on Solo-founder or Starter. Move up when your numbers grow.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">
+        How fast will I actually see results?
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-a">Subscribe. Send your Momentum Tracker access to fundme@fundingnow.com. We start the same day. First warm intros typically go out within 48 hours. Most founders hear back from at least one genuinely interested investor within their first week. Not a courtesy reply. A real conversation.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">
+        What if I close my round — should I cancel?
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-a">Honestly? Most of our sharpest founders don't cancel when they close. They stay. Because the same tracker that got you funded becomes your investor communication engine — keeping your current investors confident and your next round warm before you even announce it. Founders who stay between rounds raise their next round faster. Every time. Pause if you need a break. But the ones who stay are always investable — and investors know it.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">
+        What's the catch? Do you take equity or a cut of my raise?
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-a">There is no catch. We charge a flat monthly subscription — full stop. No equity. No finder's fee. No 2% of the round. No "we'll just take a small advisory stake." Every dollar you raise stays on your cap table exactly as it should. Our business model is a product so good you never want to leave. That's it.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BAND -->
+<section class="cta-section">
+  <div class="cta-inner reveal">
+    <div>
+      <h2>The round doesn't close<br>itself. But your <em>momentum can.</em></h2>
+    </div>
+    <div class="cta-actions">
+      <button class="btn-dark" onclick="openModal('Pro')">Start for $2. Keep every dollar you raise. →</button>
+
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a class="footer-logo" href="#">Funding<span>now</span></a>
+  <ul class="footer-links">
+    <li><button class="footer-link-btn" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">How it works</button></li>
+    <li><button class="footer-link-btn" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})">Pricing</button></li>
+    <li><button class="footer-link-btn" onclick="document.getElementById('faq').scrollIntoView({behavior:'smooth'})">FAQ</button></li>
+    <li><button class="footer-link-btn" onclick="openLegal('privacy')">Privacy</button></li>
+    <li><button class="footer-link-btn" onclick="openLegal('terms')">Terms</button></li>
+  </ul>
+  <span class="footer-copy">© 2026 Fundingnow</span>
+</footer>
+
+
+<!-- SIGNUP MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal()" aria-label="Close">&#x2715;</button>
+    <div class="modal-logo">Funding<span>now</span></div>
+    <h2 class="modal-title">Create your account</h2>
+    <p class="modal-sub">You&#39;re signing up for the <strong id="modalPlan">Pro</strong> plan &middot; <span id="modalPrice">$20</span>/mo</p>
+    <div class="modal-plan-pills" id="modalPlanPills">
+      <button class="plan-pill" data-plan="Solo-founder" data-price="$2" onclick="selectPlan(this)">Solo-founder &middot; $2</button>
+      <button class="plan-pill" data-plan="Starter" data-price="$5" onclick="selectPlan(this)">Starter &middot; $5</button>
+      <button class="plan-pill active" data-plan="Pro" data-price="$20" onclick="selectPlan(this)">Pro &middot; $20</button>
+      <button class="plan-pill" data-plan="Premium" data-price="$50" onclick="selectPlan(this)">Premium &middot; $50</button>
+    </div>
+    <div class="modal-form" id="modalForm">
+      <div class="form-row">
+        <div class="form-group">
+          <label>First name</label>
+          <input type="text" placeholder="Ada" id="firstName">
+        </div>
+        <div class="form-group">
+          <label>Last name</label>
+          <input type="text" placeholder="Okonkwo" id="lastName">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Work email</label>
+        <input type="email" placeholder="ada@yourstartup.com" id="emailInput">
+      </div>
+      <div class="form-group">
+        <label>Company name</label>
+        <input type="text" placeholder="Acme Inc." id="companyInput">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="password-wrap">
+          <input type="password" placeholder="Min. 8 characters" id="passwordInput">
+          <button class="pw-toggle" onclick="togglePassword()" type="button" id="pwToggle">Show</button>
+        </div>
+      </div>
+      <p class="form-error" id="formError"></p>
+      <button class="modal-submit" onclick="handleSignup()">Create account &#x2192;</button>
+      <p class="modal-terms">By signing up you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</p>
+    </div>
+    <div class="modal-success" id="modalSuccess">
+      <div class="success-icon">&#x1F389;</div>
+      <h3>You&#39;re in!</h3>
+      <p>Welcome to Fundingnow. Check your email to verify your account and we&#39;ll be in touch within 24 hours.</p>
+      <button class="modal-submit" onclick="window.location.href='app.html'">Go to dashboard →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+
+  hamburger.addEventListener('click', () => {
+    const open = mobileMenu.classList.toggle('open');
+    hamburger.classList.toggle('open', open);
+    hamburger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  });
+
+  function closeMenu() {
+    mobileMenu.classList.remove('open');
+    hamburger.classList.remove('open');
+    hamburger.setAttribute('aria-label', 'Open menu');
+  }
+
+  function toggleFaq(btn) {
+    const icon = btn.querySelector('.faq-icon');
+    const answer = btn.nextElementSibling;
+    const isOpen = answer.classList.contains('open');
+    document.querySelectorAll('.faq-a.open').forEach(a => a.classList.remove('open'));
+    document.querySelectorAll('.faq-icon.open').forEach(i => i.classList.remove('open'));
+    if (!isOpen) {
+      answer.classList.add('open');
+      icon.classList.add('open');
+    }
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // MODAL
+  function openModal(plan) {
+    const overlay = document.getElementById('modalOverlay');
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    if (plan) preselectPlan(plan);
+    // reset form
+    document.getElementById('modalSuccess').classList.remove('show');
+    document.getElementById('modalForm').style.display = 'block';
+    document.getElementById('formError').textContent = '';
+    ['firstName','lastName','emailInput','companyInput','passwordInput'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.value = ''; el.classList.remove('error'); }
+    });
+  }
+
+  function closeModal() {
+    const overlay = document.getElementById('modalOverlay');
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function preselectPlan(planName) {
+    const pills = document.querySelectorAll('.plan-pill');
+    pills.forEach(p => {
+      if (p.dataset.plan === planName) {
+        p.classList.add('active');
+        document.getElementById('modalPlan').textContent = p.dataset.plan;
+        document.getElementById('modalPrice').textContent = p.dataset.price;
+      } else {
+        p.classList.remove('active');
+      }
+    });
+  }
+
+  function selectPlan(btn) {
+    document.querySelectorAll('.plan-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('modalPlan').textContent = btn.dataset.plan;
+    document.getElementById('modalPrice').textContent = btn.dataset.price;
+  }
+
+  function togglePassword() {
+    const input = document.getElementById('passwordInput');
+    const btn = document.getElementById('pwToggle');
+    if (input.type === 'password') { input.type = 'text'; btn.textContent = 'Hide'; }
+    else { input.type = 'password'; btn.textContent = 'Show'; }
+  }
+
+  function handleSignup() {
+    const firstName = document.getElementById('firstName').value.trim();
+    const lastName = document.getElementById('lastName').value.trim();
+    const email = document.getElementById('emailInput').value.trim();
+    const company = document.getElementById('companyInput').value.trim();
+    const password = document.getElementById('passwordInput').value;
+    const errEl = document.getElementById('formError');
+
+    // Clear previous errors
+    errEl.textContent = '';
+    ['firstName','lastName','emailInput','companyInput','passwordInput'].forEach(id => {
+      document.getElementById(id).classList.remove('error');
+    });
+
+    if (!firstName) { flag('firstName', 'Please enter your first name.'); return; }
+    if (!lastName)  { flag('lastName',  'Please enter your last name.'); return; }
+    if (!email || !/^[^@]+@[^@]+\.[^@]+$/.test(email)) { flag('emailInput', 'Please enter a valid email address.'); return; }
+    if (!company)   { flag('companyInput', 'Please enter your company name.'); return; }
+    if (password.length < 8) { flag('passwordInput', 'Password must be at least 8 characters.'); return; }
+
+    // Success
+    document.getElementById('modalForm').style.display = 'none';
+    document.getElementById('modalSuccess').classList.add('show');
+    setTimeout(function() { window.location.href = 'app.html'; }, 1800);
+  }
+
+  function flag(id, msg) {
+    document.getElementById(id).classList.add('error');
+    document.getElementById('formError').textContent = msg;
+  }
+
+  // Close on Escape key — handled below with lightbox
+
+
+  // VIDEO LIGHTBOX
+  const videoTitles = [
+    "We closed our $1.2M seed in 6 weeks \u2014 here\u2019s how",
+    "The term sheet clause that nearly cost us everything",
+    "From 40% of my time fundraising to under 5% \u2014 my story"
+  ];
+
+  function openLightbox(index) {
+    document.getElementById('lightboxTitle').textContent = videoTitles[index];
+    const lb = document.getElementById('videoLightbox');
+    lb.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    document.getElementById('videoLightbox').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  // Close on Escape — handle both lightbox and modal
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (document.getElementById('videoLightbox').classList.contains('open')) {
+        closeLightbox();
+      } else {
+        closeModal();
+      }
+    }
+  });
+
+
+  // LOGIN MODAL
+  function openLoginModal() {
+    document.getElementById('loginModalOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    document.getElementById('loginError').textContent = '';
+    document.getElementById('loginEmail').value = '';
+    document.getElementById('loginPassword').value = '';
+    document.getElementById('loginForm').style.display = 'block';
+    document.getElementById('loginSuccess').classList.remove('show');
+  }
+
+  function closeLoginModal() {
+    document.getElementById('loginModalOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function toggleLoginPassword() {
+    var input = document.getElementById('loginPassword');
+    var btn   = document.getElementById('loginPwToggle');
+    if (input.type === 'password') { input.type = 'text'; btn.textContent = 'Hide'; }
+    else { input.type = 'password'; btn.textContent = 'Show'; }
+  }
+
+  // Rate limiting state
+  var loginAttempts = 0;
+  var loginLockedUntil = 0;
+
+  function handleLogin() {
+    var email    = document.getElementById('loginEmail').value.trim();
+    var password = document.getElementById('loginPassword').value;
+    var errEl    = document.getElementById('loginError');
+    errEl.textContent = '';
+    document.getElementById('loginEmail').classList.remove('error');
+    document.getElementById('loginPassword').classList.remove('error');
+
+    // Rate limit check
+    var now = Date.now();
+    if (loginLockedUntil > now) {
+      var secsLeft = Math.ceil((loginLockedUntil - now) / 1000);
+      errEl.textContent = 'Too many attempts. Try again in ' + secsLeft + 's.';
+      return;
+    }
+
+    // Validation
+    if (!email || !/^[^@]+@[^@]+\.[^@]+$/.test(email)) {
+      document.getElementById('loginEmail').classList.add('error');
+      errEl.textContent = 'Please enter a valid email address.';
+      return;
+    }
+    if (!password || password.length < 8) {
+      document.getElementById('loginPassword').classList.add('error');
+      errEl.textContent = 'Password must be at least 8 characters.';
+      return;
+    }
+
+    // Simulate auth check — replace with real API call (e.g. Supabase) in production
+    var knownBadPasswords = ['password', '12345678', 'qwertyui'];
+    if (knownBadPasswords.includes(password.toLowerCase())) {
+      loginAttempts++;
+      if (loginAttempts >= 5) {
+        loginLockedUntil = Date.now() + 30000; // lock for 30 seconds
+        loginAttempts = 0;
+        errEl.textContent = 'Too many failed attempts. Locked for 30 seconds.';
+      } else {
+        errEl.textContent = 'Incorrect email or password. ' + (5 - loginAttempts) + ' attempt(s) remaining.';
+      }
+      document.getElementById('loginPassword').classList.add('error');
+      return;
+    }
+    loginAttempts = 0; // reset on success
+
+    // Success — store session then redirect to app
+    sessionStorage.setItem('fn_user', email);
+    sessionStorage.setItem('fn_user_name', email.split('@')[0]);
+    document.getElementById('loginForm').style.display = 'none';
+    document.getElementById('loginSuccess').classList.add('show');
+    setTimeout(function() {
+      window.location.href = 'app.html';
+    }, 1500);
+  }
+
+  // Escape key closes login modal too
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      closeLoginModal();
+    }
+  });
+
+
+  function openLegal(type) {
+    var panel = document.getElementById(type === 'privacy' ? 'panelPrivacy' : 'panelTerms');
+    panel.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLegal(type) {
+    var panel = document.getElementById(type === 'privacy' ? 'panelPrivacy' : 'panelTerms');
+    panel.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      closeLegal('privacy');
+      closeLegal('terms');
+    }
+  });
+
+</script>
+
+<!-- PRIVACY PANEL -->
+<div class="legal-panel" id="panelPrivacy">
+  <div class="legal-panel-nav">
+    <span class="legal-panel-logo">Funding<span>now</span></span>
+    <button class="legal-panel-close" onclick="closeLegal('privacy')">&#x2715;</button>
+  </div>
+  <div class="legal-hero">
+    <div class="legal-eyebrow">Legal</div>
+    <h1 class="legal-panel-title">Privacy Policy</h1>
+    <div class="legal-meta">
+      <span>📅 Effective: 1 June 2026</span>
+      <span>✉️ fundme@fundingnow.com</span>
+    </div>
+  </div>
+  <div class="legal-body">
+
+
+  <div class="legal-highlight">
+    <strong>Plain-English Summary</strong>
+    We collect information you give us and data generated by your use of our platform (including your Momentum Tracker and Bankmail data). We use it to match you with investors. We never sell your data. We never share it without your consent except where required by law. You can request deletion at any time.
+  </div>
+
+  <h2>1. Who We Are</h2>
+  <p>Fundingnow ("Fundingnow", "we", "us", or "our") operates the website fundingnow.com and all associated products including the Momentum Tracker, Bankmail, Zero Tax Meter, and Fundingnow Live (collectively, the "Platform"). We are a technology company providing fundraising infrastructure and investor-matching services to founders globally.</p>
+  <p>Our primary contact for data-related matters is: <a href="mailto:fundme@fundingnow.com">fundme@fundingnow.com</a></p>
+
+  <h2>2. Scope of This Policy</h2>
+  <p>This Privacy Policy applies to all users of the Platform, including founders, subscribers, visitors to our website, and participants in Fundingnow Live. It governs how we collect, use, store, share, and protect personal data. By accessing or using the Platform, you agree to the terms of this policy.</p>
+  <p>This policy is intended to comply with applicable data protection laws including but not limited to:</p>
+  <ul>
+    <li>The Nigeria Data Protection Regulation (NDPR) 2019 and the Nigeria Data Protection Act (NDPA) 2023</li>
+    <li>The EU General Data Protection Regulation (GDPR) 2016/679</li>
+    <li>The UK GDPR and Data Protection Act 2018</li>
+    <li>The California Consumer Privacy Act (CCPA) and California Privacy Rights Act (CPRA)</li>
+    <li>Singapore's Personal Data Protection Act (PDPA) 2012</li>
+    <li>Brazil's Lei Geral de Proteção de Dados (LGPD)</li>
+  </ul>
+
+  <h2>3. Information We Collect</h2>
+
+  <h3>3.1 Information You Provide Directly</h3>
+  <ul>
+    <li><strong>Account registration:</strong> First name, last name, email address, company name, and password.</li>
+    <li><strong>Round submission:</strong> Target raise amount, funding stage, sector, timeline, and any supporting materials you voluntarily share, including Momentum Tracker access.</li>
+    <li><strong>Bankmail integration:</strong> Transaction data and financial information you connect to the Platform for the purpose of investor-readiness analysis. This data is processed on your behalf and is not used for any purpose other than generating insights for your fundraising.</li>
+    <li><strong>Communications:</strong> Emails, messages, or correspondence you send to us including to fundme@fundingnow.com.</li>
+    <li><strong>Payment information:</strong> Subscription billing details. We do not store full card numbers. Payments are processed by third-party providers (e.g. Stripe, Paystack) subject to their own privacy policies.</li>
+  </ul>
+
+  <h3>3.2 Information Collected Automatically</h3>
+  <ul>
+    <li>IP address, browser type, device type, and operating system.</li>
+    <li>Pages visited, time spent on pages, and clickstream data.</li>
+    <li>Session identifiers and authentication tokens stored in sessionStorage (cleared when your browser tab closes).</li>
+    <li>Referral source (how you found us).</li>
+  </ul>
+
+  <h3>3.3 Information from Third Parties</h3>
+  <ul>
+    <li>Investor feedback or responses relating to your profile, where shared with your consent.</li>
+    <li>Publicly available information about your company used to validate or enrich your profile.</li>
+  </ul>
+
+  <h2>4. How We Use Your Information</h2>
+  <p>We use your personal data for the following purposes, each underpinned by a lawful basis:</p>
+  <ul>
+    <li><strong>Service delivery (contractual necessity):</strong> To match you with investors, manage your subscription, and operate the Platform.</li>
+    <li><strong>Investor matching (legitimate interest / consent):</strong> To curate and share relevant data points from your Momentum Tracker with investors in our network who match your stage, sector, and geography — only with your knowledge and consent.</li>
+    <li><strong>Financial data analysis (consent):</strong> Transaction data from Bankmail is processed solely to generate fundraising-readiness insights. It is never shared with third parties without your explicit consent.</li>
+    <li><strong>Communications (legitimate interest / consent):</strong> To respond to your enquiries, send service updates, and where you have opted in, marketing communications.</li>
+    <li><strong>Security and fraud prevention (legitimate interest):</strong> To detect, investigate, and prevent fraudulent activity and abuse of the Platform.</li>
+    <li><strong>Legal compliance (legal obligation):</strong> To comply with applicable laws, court orders, and regulatory requirements.</li>
+    <li><strong>Platform improvement (legitimate interest):</strong> To analyse usage patterns and improve our products and services, using aggregated and anonymised data where possible.</li>
+  </ul>
+
+  <h2>5. Fundingnow Live — Special Disclosure</h2>
+  <p>Fundingnow Live is a live investor-facing programme ("Tankshark style") in which selected founders raise capital publicly in front of our investor network. Participation in Fundingnow Live is entirely voluntary and at your invitation. By accepting an invitation to participate, you consent to:</p>
+  <ul>
+    <li>Your company name, founding team information, and selected business metrics being shared publicly with Fundingnow Live investors and potentially a wider audience.</li>
+    <li>Recording, broadcasting, and publication of the session in any format, including video, audio, and written summaries.</li>
+    <li>Your company being identified as a Fundingnow participant in promotional materials.</li>
+  </ul>
+  <p>You may withdraw consent prior to your scheduled session. Once a session has been broadcast, we cannot guarantee removal of content shared or distributed by third-party viewers.</p>
+
+  <h2>6. Sharing Your Information</h2>
+  <p>We do not sell, rent, or trade your personal data. We may share your information in the following limited circumstances:</p>
+  <ul>
+    <li><strong>Investors in our network:</strong> Selected, anonymised or attributed data points from your Momentum Tracker may be shared with investors — only as part of the investor matching service and only with your knowledge.</li>
+    <li><strong>Service providers:</strong> We use trusted third-party service providers (including hosting, payment processing, analytics, and email delivery) who process data on our behalf under strict data processing agreements.</li>
+    <li><strong>Legal requirements:</strong> Where required by applicable law, court order, or governmental authority, we may disclose information. We will notify you where legally permitted to do so.</li>
+    <li><strong>Business transfers:</strong> In the event of a merger, acquisition, or sale of all or part of our business, your data may be transferred. We will notify you before this occurs and you will have the right to request deletion.</li>
+    <li><strong>With your consent:</strong> For any other purpose with your explicit prior consent.</li>
+  </ul>
+
+  <h2>7. Data Retention</h2>
+  <p>We retain your personal data for as long as necessary to provide our services and for legitimate business purposes, including legal, accounting, and reporting obligations. Specifically:</p>
+  <ul>
+    <li><strong>Active account data:</strong> Retained for the duration of your subscription plus 2 years.</li>
+    <li><strong>Financial transaction data (Bankmail):</strong> Retained for 7 years to comply with financial record-keeping obligations under applicable law.</li>
+    <li><strong>Round and investor matching data:</strong> Retained for 3 years from last activity to allow re-engagement for future rounds.</li>
+    <li><strong>Deleted accounts:</strong> Core personal identifiers deleted within 30 days of a deletion request. Anonymised or aggregated data may be retained indefinitely.</li>
+  </ul>
+
+  <h2>8. Your Rights</h2>
+  <p>Depending on your jurisdiction, you may have the following rights regarding your personal data:</p>
+  <ul>
+    <li><strong>Right of access:</strong> Request a copy of the personal data we hold about you.</li>
+    <li><strong>Right to rectification:</strong> Request correction of inaccurate or incomplete data.</li>
+    <li><strong>Right to erasure:</strong> Request deletion of your personal data ("right to be forgotten"), subject to legal retention obligations.</li>
+    <li><strong>Right to restrict processing:</strong> Request that we limit how we use your data in certain circumstances.</li>
+    <li><strong>Right to data portability:</strong> Receive your data in a structured, machine-readable format.</li>
+    <li><strong>Right to object:</strong> Object to processing based on legitimate interests or for direct marketing.</li>
+    <li><strong>Right to withdraw consent:</strong> Where processing is based on consent, you may withdraw it at any time without affecting prior lawful processing.</li>
+    <li><strong>Right to lodge a complaint:</strong> You have the right to lodge a complaint with your local data protection authority.</li>
+  </ul>
+  <p>To exercise any of these rights, contact us at <a href="mailto:fundme@fundingnow.com">fundme@fundingnow.com</a>. We will respond within 30 days.</p>
+
+  <h2>9. Data Security</h2>
+  <p>We implement industry-standard technical and organisational measures to protect your personal data against unauthorised access, alteration, disclosure, or destruction. These measures include:</p>
+  <ul>
+    <li>HTTPS encryption for all data in transit.</li>
+    <li>Session-based authentication with automatic expiry on tab close.</li>
+    <li>Access controls limiting data access to authorised personnel only.</li>
+    <li>Regular security assessments and vulnerability testing.</li>
+  </ul>
+  <p>No method of electronic transmission or storage is 100% secure. While we strive to use commercially acceptable means to protect your data, we cannot guarantee absolute security. In the event of a data breach that poses a risk to your rights and freedoms, we will notify you and the relevant regulatory authority within 72 hours of becoming aware.</p>
+
+  <h2>10. International Data Transfers</h2>
+  <p>Fundingnow operates globally and your data may be processed in countries other than your own, including countries that may have different data protection laws. Where we transfer data internationally, we ensure appropriate safeguards are in place, including Standard Contractual Clauses (SCCs) approved by the European Commission, or equivalent mechanisms under applicable law.</p>
+
+  <h2>11. Children's Privacy</h2>
+  <p>The Platform is not directed at individuals under the age of 18. We do not knowingly collect personal data from minors. If you believe a minor has provided us with personal data, contact us immediately at <a href="mailto:fundme@fundingnow.com">fundme@fundingnow.com</a> and we will delete it promptly.</p>
+
+  <h2>12. Cookies and Tracking</h2>
+  <p>We use session-based storage (sessionStorage) rather than persistent cookies for authentication. We may use minimal analytics tools to understand how our Platform is used. We do not use advertising cookies or cross-site tracking technologies. You can control browser storage settings through your browser settings at any time.</p>
+
+  <h2>13. Financial Data Disclaimer</h2>
+  <p>Fundingnow is a technology and investor-matching platform. We are not a licensed financial advisor, investment advisor, broker-dealer, or regulated financial institution. The Zero Tax Meter and Bankmail features provide informational tools only. Nothing on the Platform constitutes financial, tax, legal, or investment advice. You should consult a qualified professional before making financial or investment decisions.</p>
+
+  <h2>14. Changes to This Policy</h2>
+  <p>We may update this Privacy Policy from time to time to reflect changes in our practices, technology, legal requirements, or for other operational reasons. We will notify you of material changes by email or by a prominent notice on the Platform at least 14 days before they take effect. Continued use of the Platform after changes take effect constitutes acceptance of the revised policy.</p>
+
+  <h2>15. Contact Us</h2>
+  <p>For any questions, concerns, or requests relating to this Privacy Policy or your personal data, please contact us:</p>
+  <ul>
+    <li><strong>Email:</strong> <a href="mailto:fundme@fundingnow.com">fundme@fundingnow.com</a></li>
+    <li><strong>Platform:</strong> fundingnow.com</li>
+  </ul>
+  <p>We are committed to working with you to resolve any privacy concerns fairly and promptly.</p>
+
+
+  </div>
+</div>
+
+<!-- TERMS PANEL -->
+<div class="legal-panel" id="panelTerms">
+  <div class="legal-panel-nav">
+    <span class="legal-panel-logo">Funding<span>now</span></span>
+    <button class="legal-panel-close" onclick="closeLegal('terms')">&#x2715;</button>
+  </div>
+  <div class="legal-hero">
+    <div class="legal-eyebrow">Legal</div>
+    <h1 class="legal-panel-title">Terms of Service</h1>
+    <div class="legal-meta">
+      <span>📅 Effective: 1 June 2026</span>
+      <span>✉️ fundme@fundingnow.com</span>
+    </div>
+  </div>
+  <div class="legal-body">
+
+
+  <div class="legal-highlight">
+    <strong>Please read these terms carefully.</strong>
+    By creating an account or using the Fundingnow Platform, you agree to be bound by these Terms of Service. If you do not agree, do not use the Platform. These terms include important limitations on our liability and clarify that we are a technology platform, not a licensed financial advisor or broker.
+  </div>
+
+  <h2>1. Acceptance of Terms</h2>
+  <p>These Terms of Service ("Terms") constitute a legally binding agreement between you ("User", "Founder", "you") and Fundingnow ("Fundingnow", "we", "us", "our") governing your access to and use of the fundingnow.com website and all associated products, tools, and services (the "Platform").</p>
+  <p>By registering an account, subscribing to any plan, submitting a funding round, or otherwise using the Platform, you confirm that:</p>
+  <ul>
+    <li>You are at least 18 years of age;</li>
+    <li>You have the legal capacity to enter into binding contracts;</li>
+    <li>If acting on behalf of a company, you have the authority to bind that company to these Terms;</li>
+    <li>You have read, understood, and agree to these Terms and our Privacy Policy.</li>
+  </ul>
+
+  <h2>2. Description of Services</h2>
+  <p>Fundingnow provides a subscription-based technology platform offering the following services:</p>
+  <ul>
+    <li><strong>Investor Matching:</strong> Curated introductions to investors in our network based on your stage, sector, geography, and Momentum Tracker data.</li>
+    <li><strong>Momentum Tracker:</strong> A data tool that aggregates and presents your business metrics to facilitate investor-readiness and communication.</li>
+    <li><strong>Bankmail:</strong> A financial data integration tool that extracts transaction data from connected bank accounts to generate fundraising-readiness insights.</li>
+    <li><strong>Zero Tax Meter:</strong> An informational tool that provides estimated tax liability data for reference purposes only.</li>
+    <li><strong>Team Work Map:</strong> A collaboration and team structure tool for founders and their teams.</li>
+    <li><strong>Investor Update Interface:</strong> A communication tool for sending updates to your investors post-raise.</li>
+    <li><strong>Fundingnow Live:</strong> A live investor-facing programme in which selected founders present their companies to our investor network.</li>
+  </ul>
+
+  <div class="legal-warning">
+    <strong>Critical Disclaimer</strong>
+    Fundingnow is a technology and investor-matching platform only. We are not a licensed broker-dealer, investment advisor, financial advisor, securities dealer, or regulated financial institution in any jurisdiction. We do not advise on, facilitate, execute, or participate in investment transactions. Any investment decision made between a founder and an investor is made independently of Fundingnow, without our involvement or endorsement.
+  </div>
+
+  <h2>3. Subscription Plans and Payments</h2>
+
+  <h3>3.1 Plans</h3>
+  <p>We offer four subscription tiers: Solo-founder ($2/month), Starter ($5/month), Pro ($20/month), and Premium ($50/month). Features available under each plan are as described on our pricing page and may be updated from time to time with notice to subscribers.</p>
+
+  <h3>3.2 Billing</h3>
+  <p>Subscriptions are billed monthly in advance. By subscribing, you authorise us to charge your selected payment method on a recurring monthly basis. All fees are exclusive of applicable taxes, which will be added where required by law.</p>
+
+  <h3>3.3 Cancellation and Refunds</h3>
+  <p>You may cancel your subscription at any time. Cancellation takes effect at the end of the current billing period. We do not provide refunds for partial months except where required by applicable consumer protection law. If you cancel within 7 days of your initial subscription and have not used the investor matching service, you may request a full refund by contacting <a href="mailto:fundme@fundingnow.com">fundme@fundingnow.com</a>.</p>
+
+  <h3>3.4 Price Changes</h3>
+  <p>We reserve the right to change subscription prices. We will give you at least 30 days' written notice before any price increase takes effect. Continued use of the Platform after the notice period constitutes acceptance of the new pricing.</p>
+
+  <h2>4. User Obligations and Acceptable Use</h2>
+  <p>By using the Platform, you agree to:</p>
+  <ul>
+    <li>Provide accurate, truthful, and complete information about yourself and your company at all times;</li>
+    <li>Not misrepresent your business, financials, traction, or any other information shared with us or with investors;</li>
+    <li>Not use the Platform for any unlawful purpose, including to facilitate fraud, money laundering, or securities violations;</li>
+    <li>Not attempt to gain unauthorised access to any part of the Platform or another user's account;</li>
+    <li>Not reverse engineer, scrape, or copy any part of the Platform without our express written consent;</li>
+    <li>Not use the Platform to harass, defame, or harm investors, other founders, or Fundingnow staff;</li>
+    <li>Comply with all applicable laws and regulations in your jurisdiction, including those relating to fundraising, securities, and financial promotions.</li>
+  </ul>
+  <p>We reserve the right to suspend or terminate your account immediately and without refund if we reasonably believe you have breached any of the above obligations.</p>
+
+  <h2>5. Accuracy of Information and No Investment Guarantee</h2>
+
+  <div class="legal-warning">
+    <strong>No Guarantee of Funding</strong>
+    Fundingnow does not guarantee that your participation on the Platform will result in investment, a term sheet, or the closing of a funding round. Investor matching is provided on a best-efforts basis. We make no representations or warranties regarding the suitability, quality, or intentions of any investor introduced through our Platform.
+  </div>
+
+  <p>You are solely responsible for conducting your own due diligence on any investor introduced through Fundingnow. We are not responsible for the conduct, representations, or commitments of any investor. Any agreement, term sheet, or investment made is between you and the investor directly.</p>
+
+  <h2>6. Financial Data and Bankmail</h2>
+  <p>By connecting your bank accounts or financial data to the Bankmail feature, you:</p>
+  <ul>
+    <li>Represent that you are authorised to share such data with us;</li>
+    <li>Consent to our processing of that data to generate fundraising insights;</li>
+    <li>Acknowledge that transaction data extracted by Bankmail is used solely for the purposes described in our Privacy Policy;</li>
+    <li>Understand that Bankmail outputs are informational only and do not constitute financial advice or audit-quality financial statements.</li>
+  </ul>
+
+  <h2>7. Zero Tax Meter — Disclaimer</h2>
+  <p>The Zero Tax Meter feature provides estimated tax calculations based on data you input. These estimates are for informational purposes only and do not constitute tax advice. Fundingnow is not a licensed tax advisor. You should always consult a qualified tax professional before making any tax-related decisions. We accept no liability for errors, omissions, or reliance on Zero Tax Meter outputs.</p>
+
+  <h2>8. Fundingnow Live — Terms of Participation</h2>
+  <p>Participation in Fundingnow Live is by invitation only and subject to the following additional terms:</p>
+  <ul>
+    <li>You consent to being filmed, recorded, and broadcast during your Fundingnow Live session;</li>
+    <li>You grant Fundingnow a non-exclusive, worldwide, royalty-free licence to use recordings of your session for promotional, educational, and marketing purposes;</li>
+    <li>You represent that all information presented during your session is accurate and not misleading;</li>
+    <li>You understand that Fundingnow Live does not constitute a regulated securities offering or public solicitation of investment in any jurisdiction;</li>
+    <li>You are responsible for ensuring that your participation complies with applicable securities laws in your jurisdiction;</li>
+    <li>Fundingnow reserves the right to decline participation or remove content at its sole discretion.</li>
+  </ul>
+
+  <h2>9. Intellectual Property</h2>
+  <p>All content on the Platform, including but not limited to software, design, text, logos, the "Fundingnow" name, and the Momentum Tracker methodology, is owned by or licensed to Fundingnow and protected by applicable intellectual property laws.</p>
+  <p>You retain ownership of all data and content you submit to the Platform ("Your Content"). By submitting Your Content, you grant Fundingnow a limited, non-exclusive, worldwide, royalty-free licence to use, process, and display Your Content solely for the purpose of providing the Services to you.</p>
+  <p>You may not use our trademarks, logos, or brand assets without our prior written consent.</p>
+
+  <h2>10. Confidentiality</h2>
+  <p>We treat all information you share with us about your business as confidential. We will not disclose your business information, financial data, or funding details to any investor without your knowledge. Our investor-matching process involves sharing relevant, curated data points — you are always informed of what data is being used for matching purposes.</p>
+  <p>You agree to treat as confidential any non-public information about Fundingnow's operations, investor network, or methodology that you may become aware of through your use of the Platform.</p>
+
+  <h2>11. Limitation of Liability</h2>
+  <p>To the fullest extent permitted by applicable law:</p>
+  <ul>
+    <li>Fundingnow's total aggregate liability to you for any claim arising out of or relating to these Terms or the Platform shall not exceed the total subscription fees paid by you in the 3 months preceding the event giving rise to the claim;</li>
+    <li>We are not liable for any indirect, incidental, special, consequential, or punitive damages, including loss of profits, loss of data, loss of goodwill, or business interruption, even if advised of the possibility of such damages;</li>
+    <li>We are not liable for the actions, omissions, representations, or decisions of any investor introduced through the Platform;</li>
+    <li>We are not liable for any investment that does not close, any term sheet that is withdrawn, or any funding round that fails for any reason;</li>
+    <li>We are not liable for losses arising from your reliance on Zero Tax Meter outputs, Bankmail data, or any other informational tools on the Platform.</li>
+  </ul>
+  <p>Nothing in these Terms excludes or limits liability for death or personal injury caused by negligence, fraud or fraudulent misrepresentation, or any other liability that cannot be excluded or limited by law.</p>
+
+  <h2>12. Indemnification</h2>
+  <p>You agree to indemnify, defend, and hold harmless Fundingnow and its officers, directors, employees, and agents from and against any claims, liabilities, damages, losses, and expenses (including reasonable legal fees) arising out of or in any way connected with:</p>
+  <ul>
+    <li>Your use of the Platform;</li>
+    <li>Your breach of these Terms;</li>
+    <li>Any misrepresentation made by you to Fundingnow or to investors;</li>
+    <li>Your violation of any applicable law or regulation;</li>
+    <li>Any dispute between you and an investor introduced through the Platform.</li>
+  </ul>
+
+  <h2>13. Suspension and Termination</h2>
+  <p>We may suspend or terminate your access to the Platform at any time and without prior notice if we believe you have violated these Terms, engaged in fraudulent activity, or if required to do so by law. Upon termination, your right to use the Platform ceases immediately. Sections of these Terms that by their nature should survive termination (including limitations of liability, indemnification, and intellectual property) will continue to apply.</p>
+  <p>You may terminate your account at any time by cancelling your subscription and contacting <a href="mailto:fundme@fundingnow.com">fundme@fundingnow.com</a>.</p>
+
+  <h2>14. Dispute Resolution</h2>
+  <p>In the event of any dispute arising out of or relating to these Terms or the Platform, the parties agree to first attempt resolution through good-faith negotiation by contacting <a href="mailto:fundme@fundingnow.com">fundme@fundingnow.com</a>.</p>
+  <p>If a dispute is not resolved within 30 days of written notice, it shall be submitted to binding arbitration under the rules of a mutually agreed arbitration body. Nothing in this clause prevents either party from seeking urgent injunctive relief from a competent court.</p>
+
+  <h2>15. Governing Law</h2>
+  <p>These Terms shall be governed by and construed in accordance with the laws of the Federal Republic of Nigeria, without regard to its conflict of law provisions. Users accessing the Platform from other jurisdictions are responsible for compliance with local laws. Where mandatory consumer protection laws in a user's jurisdiction provide greater protections, those laws shall apply to the extent they cannot be waived.</p>
+
+  <h2>16. Changes to These Terms</h2>
+  <p>We reserve the right to modify these Terms at any time. We will provide at least 14 days' notice of material changes via email or a prominent notice on the Platform. Your continued use of the Platform after the effective date of revised Terms constitutes your acceptance. If you do not agree to the revised Terms, you must cancel your subscription and stop using the Platform before the changes take effect.</p>
+
+  <h2>17. Entire Agreement</h2>
+  <p>These Terms, together with our Privacy Policy, constitute the entire agreement between you and Fundingnow with respect to the Platform and supersede all prior agreements, representations, and understandings. If any provision of these Terms is found to be unenforceable, the remaining provisions will continue in full force and effect.</p>
+
+  <h2>18. Contact</h2>
+  <p>For any questions about these Terms, please contact us:</p>
+  <ul>
+    <li><strong>Email:</strong> <a href="mailto:fundme@fundingnow.com">fundme@fundingnow.com</a></li>
+    <li><strong>Platform:</strong> fundingnow.com</li>
+  </ul>
+
+
+  </div>
+</div>
+
+</body>
+</html>
